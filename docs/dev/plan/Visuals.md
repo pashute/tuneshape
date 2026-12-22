@@ -6,6 +6,7 @@
 3. Navigation: Rhythm / drum; Notes / keyboard; Tune / speaker; Tunotation / score.
 4. Motto: Play the music you see. See the music you play.
 5. [Notes](notes.screenshot.html) · [Rhythm](rhythm.screenshot.html) · [Tune](tune.screenshot.html) · [Tunotation](TunoTation.screenshot.html).
+6. Top-center transport: play / pause / record / stop; elapsed / total time; preview only.
 
 ## 2. Notes
 1. Twelve chromatic keys clockwise; D / Re at twelve o'clock.

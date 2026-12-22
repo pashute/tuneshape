@@ -11,6 +11,10 @@ const icons = {
   speaker: '<path d="M4 10v4h4l5 4V6l-5 4H4zm12-1a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',
   score: '<path d="M3 5h18M3 9h18M3 13h18M3 17h18M3 21h18M15 5v10"/><ellipse cx="12.5" cy="16" rx="2.5" ry="1.5" transform="rotate(-20 12.5 16)"/>',
   metronome: '<path d="M9 3h6l5 18H4L9 3zm3 4v8m0-3 5-5M9 18h6"/>',
+  play: '<path d="M8 5v14l11-7z"/>',
+  pause: '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>',
+  record: '<circle cx="12" cy="12" r="6"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   spark: '<path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3zM18 16l.5 2 2 .5-2 .5-.5 2-.5-2-2-.5 2-.5z"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'
@@ -331,7 +335,11 @@ function sideContent() {
 const current = views[view];
 document.getElementById('app').innerHTML = `<div class="app-shell">
   <header class="topbar"><div class="brand"><span class="brand-mark">✳</span><span>TuneShape</span><small>v1.0.1</small></div>
-    <nav class="view-switch" aria-label="Screen previews">${Object.entries(views).map(([key, item]) => `<a href="${item.file}" class="${view === key ? 'active' : ''}" ${view === key ? 'aria-current="page"' : ''}>${icon(item.icon)} ${item.label}</a>`).join('')}</nav>
+    <div class="top-center"><nav class="view-switch" aria-label="Screen previews">${Object.entries(views).map(([key, item]) => `<a href="${item.file}" class="${view === key ? 'active' : ''}" ${view === key ? 'aria-current="page"' : ''}>${icon(item.icon)} ${item.label}</a>`).join('')}</nav>
+      <div class="transport-controls" role="group" aria-label="Transport controls">
+        ${['play', 'pause', 'record', 'stop'].map(action => `<button type="button" class="transport-button ${action}" data-action="${action}" aria-label="${action[0].toUpperCase() + action.slice(1)}" title="${action[0].toUpperCase() + action.slice(1)}">${icon(action)}</button>`).join('')}
+        <span class="transport-time">00:00 <span>/</span> 00:16</span>
+      </div></div>
     <div class="top-actions"><button class="icon-button" id="settings-button" aria-label="Settings" aria-expanded="false" aria-controls="settings">${icon('menu')}</button>
       <div class="settings" id="settings" hidden><strong>About this preview</strong><p>This is a visual mockup, not a MIDI instrument. Run from a local server with <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>. Web MIDI requires a secure context and permission.</p></div></div>
   </header>
@@ -346,9 +354,6 @@ document.getElementById('app').innerHTML = `<div class="app-shell">
       ${view === 'tunotation' ? '' : `<aside class="sidebar">${view === 'notes' ? notesSidebar() : view === 'rhythm' ? sideContent() : `${sideContent()}<section class="card activity"><div class="card-title"><h2>${view === 'tune' ? 'Your session' : 'A little inspiration'}</h2><span class="subtle">✳</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('spark')}</span><span><strong>${view === 'rhythm' ? 'Start with a pulse' : 'See how it all connects'}</strong>${view === 'rhythm' ? 'Every beat has a place.' : 'Music is a shape waiting to happen.'}</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('clock')}</span><span><strong>Take your time</strong>Experiment, listen, and explore.</span></div></section>`}</aside>`}</div>
-    ${view === 'tunotation' ? '' : `<div class="transport"><div class="transport-left"><button class="play" id="play-button" aria-label="Preview playback">▶</button><div class="transport-label"><strong>${view === 'rhythm' ? 'Rhythm sketch' : view === 'tune' ? 'Untitled tune' : 'Your sound'}</strong><span>Design preview</span></div></div>
-      <div class="transport-center"><span>00:00</span><span class="muted">/</span><span class="muted">00:16</span></div><div class="transport-right">${view === 'rhythm' || view === 'tune' ? '4 × 16:16' : '4 / 4'} &nbsp; · &nbsp; 96 BPM</div></div>
-    `}
     <div class="status" role="status" aria-live="polite"><span class="status-dot"></span><b>STATUS</b><span id="status-message">Design preview only · No MIDI is sent</span></div>
   </main></div>`;
 
@@ -359,8 +364,10 @@ document.getElementById('settings-button').addEventListener('click', event => {
   settings.hidden = !settings.hidden;
   event.currentTarget.setAttribute('aria-expanded', String(!settings.hidden));
 });
-document.getElementById('play-button')?.addEventListener('click', () => {
-  statusMessage.textContent = 'Design preview only · Playback is not available';
+document.querySelectorAll('.transport-button').forEach(button => {
+  button.addEventListener('click', () => {
+    statusMessage.textContent = `Design preview only · ${button.dataset.action === 'record' ? 'Recording' : 'Playback'} is not available`;
+  });
 });
 if (view === 'rhythm') {
   const form = document.getElementById('rhythm-form');
