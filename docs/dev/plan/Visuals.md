@@ -23,7 +23,7 @@ requirements. Preserve their existing look, colors and shapes when moving contro
   `Play the music you see. See the music you play.` Rhythm, Notes and Tune use
   a main board and a right sidebar; Tunotation uses a full-width board. The
   bottom status line is a live region and normally says `No file loaded`.
-- At 900px and below, move sidebar cards below the board. At 760px and below,
+- At 900px and below, move sidebar cards below the board. At 1200px and below,
   use a two-row header with navigation on the second row. At 600px and below,
   give header actions their own row, compact navigation, hide auxiliary hints
   and use a single-column sidebar.

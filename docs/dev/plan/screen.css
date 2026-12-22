@@ -239,7 +239,7 @@ input[type=checkbox], input[type=radio] { accent-color: #a28cff; }
   .notes-controls { justify-content: flex-start; }
   .shape-wrap { max-width: 600px; }
 }
-@media (max-width: 760px) {
+@media (max-width: 1200px) {
   .topbar { height: auto; min-height: 72px; grid-template-columns: 1fr auto; padding: 16px 5%; row-gap: 14px; }
   .top-actions { grid-column: 2; grid-row: 1; }
   .top-center { grid-column: 1 / -1; grid-row: 2; width: 100%; }

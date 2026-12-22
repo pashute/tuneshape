@@ -318,10 +318,10 @@ function notationBoard() {
     <p class="notation-label">CHESS EXAMPLE NOTES · START SUBDIVISION AND DURATION</p>
     <div id="notation-measures" class="notation-measures" aria-label="Notation measures"></div>
     <section class="song-example"><h3>Two To Do · source example</h3><p>Words and Tune: Moussa Yashir aka Pashute · 4/4 · 1/16 · Em, Em, F, Em</p>
-      <p>Four measures per line · source notation from <a href="song.yaml">song.yaml</a></p>
+      <p>Display preference: four measures per line · source notation from <a href="song.yaml">song.yaml</a></p>
       <div class="song-line"><strong>Opening sounds · ECG beeps · faint echo</strong><div class="song-words"><span>beep</span><span>–</span><span>beep</span><span>–</span><span>beep</span><span>–</span><span>beep</span></div><code>x4 {M1-M4: 2.2:2 z:2}, etc.</code></div>
-      <div class="song-line"><strong>Opening chorus · repeat 3 times · faint echo</strong><div class="song-words"><span>toot!</span><span>–</span><span>toot!</span><span>–</span><span>too</span><span>–</span><span>toodoot</span></div><code>M3:1.2:2 z:2, (+12) 2.2:2 z:2, M4: (-2) 1.12:3 z:1, (+2,0) 2.2:1 2.2:3</code></div>
-      <div class="song-line"><strong>Punchline</strong><div class="song-words"><span>it</span><span>takes</span><span>two</span><span>to</span><span>do</span></div><code>M9: 1.2:1 1.2:1 (+1) 1.3:2 (-3) 0.12:2 (+2) 1.2:4</code></div>
+      <div class="song-line"><strong>Opening chorus · repeat 3 times · faint echo</strong><div class="song-words"><span>toot! –<code>M3: 1.2:2 z:2</code></span><span>toot! –<code>(+12) 2.2:2 z:2</code></span><span>too –<code>M4: (-2) 1.12:3 z:1</code></span><span>toodoot<code>(+2,0) 2.2:1 2.2:3</code></span></div></div>
+      <div class="song-line"><strong>Punchline</strong><div class="song-words"><span>it<code>M9: 1.2:1</code></span><span>takes<code>1.2:1</code></span><span>two<code>(+1) 1.3:2</code></span><span>to<code>(-3) 0.12:2</code></span><span>do<code>(+2) 1.2:4</code></span></div></div>
     </section>
     <p class="notation-disclaimer">Illustrative notes only · Recording and notation conversion are not available in this preview.</p>
   </div>`;
