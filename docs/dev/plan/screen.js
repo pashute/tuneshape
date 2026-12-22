@@ -180,7 +180,7 @@ function notesSidebar() {
   return `<section class="card preview-card"><div class="card-title"><h2>Rhythm</h2><a href="rhythm.screenshot.html">Open view →</a></div>
     <div class="preview-content">${miniRhythmShape()}<div><strong>4 × 16:16</strong><p>96 BPM</p></div></div></section>
     <section class="card preview-card"><div class="card-title"><h2>Tune</h2><a href="tune.screenshot.html">Open view →</a></div>
-    <div class="preview-content"><span class="mini-tune">${tuneShape(['G'], 'G')}</span><div><strong>Untitled tune</strong><p>Notes and rhythm</p></div></div></section>
+    <div class="preview-content"><span class="mini-tune">${tunePhraseShape(0, 0)}</span><div><strong>Chess all day</strong><p>Notes and rhythm · Phrase 1</p></div></div></section>
     <section class="card chat"><div class="card-title"><h2>Chat</h2>${icon('spark')}</div>
     <p>What do you want to do?</p><div class="suggestions">
       <button type="button">Import a song from YouTube.</button>
@@ -220,17 +220,6 @@ const notePoint = (index, radius = 37) => {
   return [50 + radius * Math.cos(angle), 50 + radius * Math.sin(angle)];
 };
 
-function tuneShape(chords, pressedNote) {
-  const colors = ['#83b7ff', '#e5a5ff'];
-  return `<svg class="tune-shape" viewBox="0 0 100 100" role="img" aria-label="${chords.join(' and ')} chord${chords.length > 1 ? 's' : ''}, note ${pressedNote}">
-    <circle cx="50" cy="50" r="42" fill="#171925" stroke="#46455b"/>
-    ${chords.map((name, i) => `<polygon class="tune-chord" points="${chordNotes[name].map(note => notePoint(notes.findIndex(item => item[0] === note)).join(',')).join(' ')}" fill="${colors[i]}" fill-opacity=".08" stroke="${colors[i]}" stroke-width="1.7"/>`).join('')}
-    ${notes.map(([note], i) => { const [x, y] = notePoint(i); return `<circle cx="${x}" cy="${y}" r="${note === pressedNote ? 4.5 : 1.8}" fill="${note === pressedNote ? '#ffe38c' : '#636477'}"/>`; }).join('')}
-    <circle cx="50" cy="50" r="14" fill="#191a27"/>
-    <text x="50" y="55" text-anchor="middle" fill="#ffe38c" font-size="16" font-weight="700">${pressedNote}</text>
-  </svg>`;
-}
-
 function chordGlyph(chords) {
   const colors = ['#83b7ff', '#e5a5ff'];
   const vertices = Array.from({ length: 12 }, (_, i) => notePoint(i - .5, 43).join(',')).join(' ');
@@ -261,10 +250,22 @@ function playedNoteGlyph(event, index) {
 }
 
 function tunePhraseShape(phrase, measure) {
-  const events = phraseMeasures(phrase).flatMap((bar, barIndex) =>
-    bar.filter(([note]) => note !== 'z').map(([note, subdivision, duration]) =>
+  const timeline = phraseMeasures(phrase).flatMap((bar, barIndex) =>
+    bar.map(([note, subdivision, duration]) =>
       ({ note, subdivision, duration, measure: barIndex, position: phrasePosition(barIndex, subdivision) }))
   );
+  const events = timeline.filter(event => event.note !== 'z');
+  const segments = [];
+  let segment = [];
+  timeline.forEach(event => {
+    if (event.note === 'z') {
+      if (segment.length > 1) segments.push(segment);
+      segment = [];
+    } else {
+      segment.push(event.position);
+    }
+  });
+  if (segment.length > 1) segments.push(segment);
   return `<svg class="tune-phrase-visual" viewBox="0 0 700 700" role="img" aria-label="Phrase ${phrase + 1}, connected melody notes with the chord for measure ${measure + 1}">
     <circle cx="350" cy="350" r="300" fill="#171820" stroke="#414050"/>
     ${[0, 1, 2, 3].map(index => {
@@ -272,7 +273,7 @@ function tunePhraseShape(phrase, measure) {
       return `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle" fill="#aaa8bd" font-size="14">M${index + 1}</text>`;
     }).join('')}
     <g class="tune-drums">${drumShapes()}</g>
-    <polyline class="melody-line" points="${phrasePoints(285, events.map(event => event.position))}" fill="none" stroke="#ffe38c" stroke-opacity=".7" stroke-width="2"/>
+    ${segments.map(positions => `<polyline class="melody-line" data-positions="${positions.join(',')}" points="${phrasePoints(285, positions)}" fill="none" stroke="#ffe38c" stroke-opacity=".7" stroke-width="2"/>`).join('')}
     ${events.map(playedNoteGlyph).join('')}
     ${chordGlyph(measureChords[measure])}
   </svg>`;
@@ -335,7 +336,8 @@ function sideContent() {
 const current = views[view];
 document.getElementById('app').innerHTML = `<div class="app-shell">
   <header class="topbar"><div class="brand"><span class="brand-mark">✳</span><span>TuneShape</span><small>v1.0.1</small></div>
-    <div class="top-center"><nav class="view-switch" aria-label="Screen previews">${Object.entries(views).map(([key, item]) => `<a href="${item.file}" class="${view === key ? 'active' : ''}" ${view === key ? 'aria-current="page"' : ''}>${icon(item.icon)} ${item.label}</a>`).join('')}</nav>
+    <div class="top-center"><div class="navigation-row"><nav class="view-switch" aria-label="Screen previews">${Object.entries(views).map(([key, item]) => `<a href="${item.file}" class="${view === key ? 'active' : ''}" ${view === key ? 'aria-current="page"' : ''}>${icon(item.icon)} ${item.label}</a>`).join('')}</nav>
+      <a class="show-notation" href="TunoTation.screenshot.html" aria-label="Show Tunotation">Show</a></div>
       <div class="transport-controls" role="group" aria-label="Transport controls">
         ${['play', 'pause', 'record', 'stop'].map(action => `<button type="button" class="transport-button ${action}" data-action="${action}" aria-label="${action[0].toUpperCase() + action.slice(1)}" title="${action[0].toUpperCase() + action.slice(1)}">${icon(action)}</button>`).join('')}
         <span class="transport-time">00:00 <span>/</span> 00:16</span>

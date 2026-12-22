@@ -7,6 +7,7 @@
 4. Motto: Play the music you see. See the music you play.
 5. [Notes](notes.screenshot.html) · [Rhythm](rhythm.screenshot.html) · [Tune](tune.screenshot.html) · [Tunotation](TunoTation.screenshot.html).
 6. Top-center transport: play / pause / record / stop; elapsed / total time; preview only.
+7. Show link beside navigation: opens Tunotation.
 
 ## 2. Notes
 1. Twelve chromatic keys clockwise; D / Re at twelve o'clock.
@@ -15,7 +16,7 @@
 4. Scale: minor; key: D; no chord dropdown in scale area.
 5. Metronome: off; sound dropdown: Finger snap.
 6. Chord mode: Single finger; progression: G, C, D, Em.
-7. Right strip: small Rhythm shape; small Tune shape; Chat.
+7. Right strip: small Rhythm shape; small Tune-in-rhythm shape with chord and notes; Chat.
 8. Chat prompt: What do you want to do?
 9. Suggestions: Import a song from YouTube; set instrument sound to guitar riffs from American Pie; make the rhythm more bouncy.
 
@@ -34,7 +35,7 @@
 3. Show controls: drums unchecked; chords checked.
 4. Percussion shapes hidden by default; no drum audio.
 5. Small current-chord Notes shape in center; choose measure and chord; multiple chords as superimposed triangles.
-6. Outer line connecting played notes; brightness and border thickness: future loudness indication.
+6. Outer line connecting played notes; no line across pauses; brightness and border thickness: future loudness indication.
 7. Melody: re mi faaa / mi fa reee / mi fa dodo re / ti re reee; repeat three times.
 8. Final phrase: first three measures repeated; ending faa re re mimimi z reeee.
 9. Subdivision placement and durations: illustrative; original example lyrics; no playback.
