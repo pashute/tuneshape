@@ -33,6 +33,30 @@ const drumPattern = {
   kick: [[1, 5, 9], [1, 5, 9], [1, 5, 9], [1, 5, 9]],
   snare: [[3, 4, 5], [3, 4, 5], [4], [3, 5]]
 };
+const drumTypes = ['None', 'Kick · bass drum', 'Snare', 'Hi-hat · open', 'Hi-hat · closed', 'Tom · low', 'Tom · high', 'Cymbal · crash', 'Cymbal · ride', 'Rimshot', 'Hand clap'];
+let drumNames = ['Kick · bass drum', 'Snare'];
+let rhythmStorageError = '';
+try {
+  const saved = sessionStorage.getItem('tuneshape-rhythm-preview');
+  if (saved) {
+    const data = JSON.parse(saved);
+    const validMeasures = measures => Array.isArray(measures) && measures.length === 4 && measures.every(beats =>
+      Array.isArray(beats) && beats.every((beat, i) => Number.isInteger(beat) && beat >= 1 && beat <= 16 && (i === 0 || beats[i - 1] < beat))
+    );
+    if (!Array.isArray(data.names) || data.names.length !== 2 || !data.names.every(name => drumTypes.includes(name)) ||
+        (data.names[0] !== 'None' && data.names[0] === data.names[1]) || !data.pattern ||
+        !validMeasures(data.pattern.kick) || !validMeasures(data.pattern.snare) ||
+        (data.names[0] === 'None' && data.pattern.kick.some(beats => beats.length)) ||
+        (data.names[1] === 'None' && data.pattern.snare.some(beats => beats.length))) {
+      throw new Error('Invalid saved rhythm');
+    }
+    drumNames = data.names;
+    drumPattern.kick = data.pattern.kick;
+    drumPattern.snare = data.pattern.snare;
+  }
+} catch (error) {
+  rhythmStorageError = 'Could not load the saved rhythm; showing the example. Your browser may have blocked session storage.';
+}
 const phrasePosition = (measure, subdivision) => measure * 16 + subdivision - 1;
 const phrasePoint = (radius, position) => {
   const angle = (position * 360 / 64 - 90) * Math.PI / 180;
@@ -46,14 +70,26 @@ const phrasePoints = (radius, positions) => positions.map(position =>
 ).join(' ');
 
 function drumShapes() {
-  return `<g class="drum-shapes">
-    <polygon class="drum-shape kick-shape" data-track="kick" data-positions="${drumPositions('kick').join(',')}" points="${phrasePoints(175, drumPositions('kick'))}" fill="#73a4ff" fill-opacity=".08" stroke="#73a4ff" stroke-width="8" stroke-linejoin="round"/>
-    <polygon class="drum-shape snare-shape" data-track="snare" data-positions="${drumPositions('snare').join(',')}" points="${phrasePoints(245, drumPositions('snare'))}" fill="none" stroke="#ff6c78" stroke-width="4" stroke-linejoin="round"/>
-  </g>`;
+  const tracks = [
+    { key: 'kick', name: drumNames[0], radius: 175, color: '#73a4ff', width: 8 },
+    { key: 'snare', name: drumNames[1], radius: 245, color: '#ff6c78', width: 4 }
+  ];
+  return `<g class="drum-shapes">${tracks.map(track => {
+    const positions = drumPositions(track.key);
+    if (track.name === 'None' || !positions.length) return '';
+    const attributes = `class="drum-shape ${track.key}-shape" data-track="${track.key}" data-positions="${positions.join(',')}" stroke="${track.color}" stroke-width="${track.width}" stroke-linejoin="round"`;
+    if (positions.length === 1) {
+      const [x, y] = phrasePoint(track.radius, positions[0]);
+      return `<circle ${attributes} cx="${x}" cy="${y}" r="3" fill="${track.color}"><title>${track.name}: one hit</title></circle>`;
+    }
+    const element = positions.length === 2 ? 'polyline' : 'polygon';
+    return `<${element} ${attributes} points="${phrasePoints(track.radius, positions)}" fill="${positions.length > 2 && track.key === 'kick' ? '#73a4ff' : 'none'}" fill-opacity=".08"><title>${track.name}</title></${element}>`;
+  }).join('')}</g>`;
 }
 
 function rhythmShape() {
-  return `<svg class="rhythm-visual" viewBox="0 0 700 700" role="img" aria-label="Four measures of sixteen subdivisions. Kick: 1, 5, 9 in every measure. Snare: 3, 4, 5; 3, 4, 5; 4; 3, 5.">
+  const description = drumNames.map((name, i) => `${name}: ${drumPattern[i === 0 ? 'kick' : 'snare'].map((beats, measure) => `measure ${measure + 1}, ${beats.length ? beats.join(', ') : 'no hits'}`).join('; ')}`).join('. ');
+  return `<svg class="rhythm-visual" viewBox="0 0 700 700" role="img" aria-label="Four measures of sixteen subdivisions. ${description}">
     <circle cx="350" cy="350" r="290" fill="#171820" stroke="#414050" stroke-width="1"/>
     ${[0, 1, 2, 3].map(measure => {
       const [x, y] = phrasePoint(315, measure * 16);
@@ -62,6 +98,27 @@ function rhythmShape() {
     ${drumShapes()}
     <text x="350" y="346" text-anchor="middle" fill="#e1dcf5" font-size="24" font-weight="700">4 × 16:16</text>
     <text x="350" y="370" text-anchor="middle" fill="#9291a4" font-size="13">96 BPM · phrase</text>
+  </svg>`;
+}
+
+function measureRhythmShape(measure) {
+  const tracks = [
+    { key: 'kick', name: drumNames[0], radius: 25, color: '#73a4ff', width: 3 },
+    { key: 'snare', name: drumNames[1], radius: 35, color: '#ff6c78', width: 2 }
+  ];
+  return `<svg class="measure-rhythm-shape" viewBox="0 0 100 100" role="img" aria-label="Measure ${measure + 1}: ${tracks.map(track => `${track.name}, ${drumPattern[track.key][measure].join(', ') || 'no hits'}`).join('; ')}">
+    <circle cx="50" cy="50" r="42" fill="#171820" stroke="#414050"/>
+    ${tracks.map(track => {
+      const positions = drumPattern[track.key][measure];
+      if (track.name === 'None' || !positions.length) return '';
+      const vertices = positions.map(beat => {
+        const angle = ((beat - 1) * 22.5 - 90) * Math.PI / 180;
+        return [50 + track.radius * Math.cos(angle), 50 + track.radius * Math.sin(angle)];
+      });
+      if (vertices.length === 1) return `<circle cx="${vertices[0][0]}" cy="${vertices[0][1]}" r="2" fill="${track.color}"/>`;
+      const tag = vertices.length === 2 ? 'polyline' : 'polygon';
+      return `<${tag} points="${vertices.map(vertex => vertex.map(value => value.toFixed(2)).join(',')).join(' ')}" fill="none" stroke="${track.color}" stroke-width="${track.width}" stroke-linejoin="round"/>`;
+    }).join('')}
   </svg>`;
 }
 
@@ -109,7 +166,7 @@ function shape() {
 }
 
 function miniRhythmShape() {
-  return `<svg class="mini-shape" viewBox="0 0 700 700" role="img" aria-label="Kick and snare rhythm shapes">
+  return `<svg class="mini-shape" viewBox="0 0 700 700" role="img" aria-label="${drumNames.join(' and ')} rhythm shapes">
     <circle cx="350" cy="350" r="290" fill="#171820" stroke="#414050" stroke-width="3"/>
     ${drumShapes()}
   </svg>`;
@@ -250,13 +307,18 @@ function notationBoard() {
 function sideContent() {
   if (view === 'tunotation') return `<section class="card"><div class="card-title"><h2>Tunotation</h2><span class="badge">PREVIEW</span></div><p class="subtle">A space for your tune's notation. Editing is not available in this design preview.</p></section>`;
   if (view === 'rhythm') {
-    return `<section class="card rhythm-card"><div class="card-title"><h2>Rhythm pattern</h2><span class="badge">4 × 16:16</span></div>
-      <div class="chord-name">96 <span>BPM · four measures</span></div><div class="divider"></div>
-      <div class="rhythm-pattern-list"><h3>Kick · bass drum <span class="rhythm-blue">blue</span></h3>
-      ${drumPattern.kick.map((beats, i) => `<div class="detail-row"><span>Measure ${i + 1}</span><strong>${beats.join(' · ')}</strong></div>`).join('')}
-      <h3>Snare <span class="rhythm-red">red</span></h3>
-      ${drumPattern.snare.map((beats, i) => `<div class="detail-row"><span>Measure ${i + 1}</span><strong>${beats.join(' · ')}</strong></div>`).join('')}</div>
-      <p class="pattern-hint">Positions are sixteenth-note subdivisions. Data entry is not included in this preview.</p></section>`;
+    return `<section class="card rhythm-card"><div class="card-title"><h2>Rhythm entry</h2><span class="badge">4 × 16:16</span></div>
+      <p class="pattern-hint">Choose up to two drums. Enter hit positions 1–16, separated by spaces or commas. Leave blank for silence.</p>
+      <form id="rhythm-form" novalidate>
+        <div class="drum-choices">${['Blue · inner', 'Red · outer'].map((label, slot) => `<label>${label}<select name="drum-${slot}">${drumTypes.map(name => `<option ${name === drumNames[slot] ? 'selected' : ''}>${name}</option>`).join('')}</select></label>`).join('')}</div>
+        <div class="measure-entries">${Array.from({ length: 4 }, (_, i) => `<fieldset><legend>Measure ${i + 1}</legend>
+          <div class="measure-entry-shape" data-measure="${i}">${measureRhythmShape(i)}</div><div class="measure-inputs">
+          <label><span class="rhythm-blue">Blue</span><input name="kick-${i}" aria-label="Measure ${i + 1}, blue drum hits" value="${drumPattern.kick[i].join(' ')}" placeholder="No hits"></label>
+          <label><span class="rhythm-red">Red</span><input name="snare-${i}" aria-label="Measure ${i + 1}, red drum hits" value="${drumPattern.snare[i].join(' ')}" placeholder="No hits"></label>
+          </div></fieldset>`).join('')}</div>
+        <p id="rhythm-error" class="rhythm-error" role="alert"></p>
+        <button class="apply-rhythm" type="submit">Update rhythm</button>
+      </form><p class="pattern-hint">Preview settings last for this browser tab; no audio or MIDI.</p></section>`;
   }
   if (view === 'tune') return `<section class="card"><div class="card-title"><h2>In this tune</h2><span class="badge">D MINOR</span></div>
     <span class="micro">CHORD PROGRESSION</span><div class="tune-list">${['G', 'C', 'D', 'Am'].map((name, i) => `<div class="tune-item"><span>0${i + 1}</span><span>${name}</span></div>`).join('')}</div>
@@ -280,8 +342,8 @@ document.getElementById('app').innerHTML = `<div class="app-shell">
       ${view === 'rhythm' || view === 'notes' ? '' : '<div><span class="selector-label">Chord</span><span class="selector-value">Am <span class="chevron">⌄</span></span></div>'}</div>
       <span class="board-hint"><span class="hint-icon">?</span> ${view === 'rhythm' ? 'Four measures · 16 subdivisions each' : 'Click a note to explore'}</span></div>`}
       ${view === 'tunotation' ? notationBoard() : view === 'tune' ? tuneBoard() : `<div class="shape-wrap">${view === 'rhythm' ? rhythmShape() : shape()}</div>
-      <div class="board-footer">${view === 'rhythm' ? '<span class="legend"><i class="blue"></i> Kick · bass drum</span><span class="legend"><i class="red"></i> Snare</span>' : '<span class="legend"><i></i> White keys</span><span class="legend"><i class="blue"></i> Am chord</span><span class="legend"><i class="purple"></i> D scale anchor</span>'}</div>`}</section>
-      ${view === 'tunotation' ? '' : `<aside class="sidebar">${view === 'notes' ? notesSidebar() : `${sideContent()}<section class="card activity"><div class="card-title"><h2>${view === 'tune' ? 'Your session' : 'A little inspiration'}</h2><span class="subtle">✳</span></div>
+      <div class="board-footer">${view === 'rhythm' ? `<span class="legend"><i class="blue"></i> ${drumNames[0]}</span><span class="legend"><i class="red"></i> ${drumNames[1]}</span>` : '<span class="legend"><i></i> White keys</span><span class="legend"><i class="blue"></i> Am chord</span><span class="legend"><i class="purple"></i> D scale anchor</span>'}</div>`}</section>
+      ${view === 'tunotation' ? '' : `<aside class="sidebar">${view === 'notes' ? notesSidebar() : view === 'rhythm' ? sideContent() : `${sideContent()}<section class="card activity"><div class="card-title"><h2>${view === 'tune' ? 'Your session' : 'A little inspiration'}</h2><span class="subtle">✳</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('spark')}</span><span><strong>${view === 'rhythm' ? 'Start with a pulse' : 'See how it all connects'}</strong>${view === 'rhythm' ? 'Every beat has a place.' : 'Music is a shape waiting to happen.'}</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('clock')}</span><span><strong>Take your time</strong>Experiment, listen, and explore.</span></div></section>`}</aside>`}</div>
     ${view === 'tunotation' ? '' : `<div class="transport"><div class="transport-left"><button class="play" id="play-button" aria-label="Preview playback">▶</button><div class="transport-label"><strong>${view === 'rhythm' ? 'Rhythm sketch' : view === 'tune' ? 'Untitled tune' : 'Your sound'}</strong><span>Design preview</span></div></div>
@@ -291,6 +353,7 @@ document.getElementById('app').innerHTML = `<div class="app-shell">
   </main></div>`;
 
 const statusMessage = document.getElementById('status-message');
+if (rhythmStorageError) statusMessage.textContent = rhythmStorageError;
 const settings = document.getElementById('settings');
 document.getElementById('settings-button').addEventListener('click', event => {
   settings.hidden = !settings.hidden;
@@ -299,6 +362,56 @@ document.getElementById('settings-button').addEventListener('click', event => {
 document.getElementById('play-button')?.addEventListener('click', () => {
   statusMessage.textContent = 'Design preview only · Playback is not available';
 });
+if (view === 'rhythm') {
+  const form = document.getElementById('rhythm-form');
+  const error = document.getElementById('rhythm-error');
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    error.textContent = '';
+    const formData = new FormData(form);
+    const names = [formData.get('drum-0'), formData.get('drum-1')];
+    if (!names.every(name => drumTypes.includes(name)) || (names[0] !== 'None' && names[0] === names[1])) {
+      error.textContent = 'Choose two different drums, or select None for an unused slot.';
+      return;
+    }
+    const pattern = { kick: [], snare: [] };
+    for (const [slot, key] of ['kick', 'snare'].entries()) {
+      for (let measure = 0; measure < 4; measure++) {
+        const input = form.elements.namedItem(`${key}-${measure}`);
+        const value = input.value.trim();
+        if (value && (!/^\d+(?:[\s,]+\d+)*$/.test(value) || names[slot] === 'None')) {
+          error.textContent = `Measure ${measure + 1}, ${slot === 0 ? 'blue' : 'red'}: enter hit numbers, or clear them when no drum is selected.`;
+          input.focus();
+          return;
+        }
+        const hits = value ? value.split(/[\s,]+/).map(Number) : [];
+        if (hits.some(hit => hit < 1 || hit > 16) || new Set(hits).size !== hits.length) {
+          error.textContent = `Measure ${measure + 1}, ${slot === 0 ? 'blue' : 'red'}: use unique positions from 1 to 16.`;
+          input.focus();
+          return;
+        }
+        pattern[key].push(hits.sort((a, b) => a - b));
+      }
+    }
+    try {
+      sessionStorage.setItem('tuneshape-rhythm-preview', JSON.stringify({ names, pattern }));
+    } catch (storageError) {
+      error.textContent = 'Could not save this preview in your browser tab. Check your browser storage settings.';
+      return;
+    }
+    drumNames = names;
+    drumPattern.kick = pattern.kick;
+    drumPattern.snare = pattern.snare;
+    document.querySelector('.shape-wrap').innerHTML = rhythmShape();
+    document.querySelectorAll('.measure-entry-shape').forEach(element => {
+      element.innerHTML = measureRhythmShape(Number(element.dataset.measure));
+    });
+    const legends = document.querySelectorAll('.board-footer .legend');
+    legends[0].lastChild.textContent = ` ${drumNames[0]}`;
+    legends[1].lastChild.textContent = ` ${drumNames[1]}`;
+    statusMessage.textContent = 'Rhythm updated for this browser tab · Design preview only, no MIDI is sent';
+  });
+}
 if (view === 'tune') {
   const showChords = document.getElementById('show-chords');
   const showDrums = document.getElementById('show-drums');
@@ -356,7 +469,7 @@ if (view === 'tunotation') {
       const hour = { D: 12, E: 2, F: 3, C: 10, B: 9 };
       return `<table class="notation-table"><caption>Measure ${index + 1}</caption><thead><tr><th scope="col">Start</th><th scope="col">Note : duration</th></tr></thead><tbody>${examples.length ? examples.map(([note, start, duration]) => `<tr><td>${start}/16</td><td>${note === 'z' ? 'z' : `3.${hour[note]}`}:${duration}/16</td></tr>`).join('') : '<tr><td colspan="2">—</td></tr>'}</tbody></table>`;
     }).join('');
-    statusMessage.textContent = relative ? 'Relative notation conversion is not available in this design preview.' : 'Design preview only · No MIDI is sent';
+    statusMessage.textContent = rhythmStorageError || (relative ? 'Relative notation conversion is not available in this design preview.' : 'Design preview only · No MIDI is sent');
   };
   phraseInput.addEventListener('change', renderNotation);
   rowInput.addEventListener('change', renderNotation);

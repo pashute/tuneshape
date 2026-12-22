@@ -23,7 +23,9 @@
 2. Kick / bass drum: thick inner blue shape; subdivisions 1, 5, 9 in each measure.
 3. Snare: red outer shape; subdivisions 3, 4, 5 / 3, 4, 5 / 4 / 3, 5.
 4. Drum families: 1. Snare; 2. Hi-hat open / closed; 3. Tom low / high; 4. Cymbals crash / ride; 5. Kick; 6. Extra rimshot / hand clap.
-5. Tempo: 96 BPM; lines between played drum positions; data entry not shown.
+5. Tempo: 96 BPM; lines between played drum positions.
+6. Rhythm screen side entry: four single-measure shapes; up to two selected drum types; positions 1–16; blank for silence.
+7. Update rhythm: visual preview only; shared across previews in the current browser tab; no audio or MIDI.
 
 ## 4. Tune
 1. Progression: G, C, D, Am.
