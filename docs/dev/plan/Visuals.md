@@ -1,6 +1,6 @@
 # Visuals v1.0.1.1
 
-This document describes the current TuneShape visual mockups in `docs/dev/plan/`. The screenshots are HTML implementations shared through `screen.css` and `screen.js`; they are design previews, not production music software.
+This document is meant to give the exact visual requirements, in accordance with the TuneShape visual mockups in `docs/dev/plan/`. The screenshots are HTML implementations shared through `screen.css` and `screen.js`; they are design previews, not part of the music software.
 
 [Notes](notes.screenshot.html) · [Rhythm](rhythm.screenshot.html) · [Tune](tune.screenshot.html) · [Tunotation](TunoTation.screenshot.html)
 
@@ -15,15 +15,28 @@ This document describes the current TuneShape visual mockups in `docs/dev/plan/`
    - Tune: speaker icon
    - Tunotation: score icon
 3. Highlight the current view and expose it as `aria-current="page"`.
-4. Include a top-center `Show` link that opens the Tunotation screen.
-5. Include preview transport controls: Play, Pause, Record, and Stop.
-6. Show the preview elapsed/total time as `00:00 / 00:16`.
-7. Transport clicks do not play, pause, record, or stop audio. Update the live status with a design-preview-only message:
-   - Record: `Recording is not available`
-   - Other actions: `Playback is not available`
-8. The menu button opens an `About this preview` popover.
-9. The popover states that this is a visual mockup, explains the local-server command, and warns that Web MIDI requires a secure context and permission.
-10. The popover can be opened and closed with the menu button and exposes `aria-expanded` / `aria-controls`.
+4. Include a top-center `Show` link that opens the TunoTation screen.
+5. Include preview transport controls: << Rewind, < Back (1 measure) |> Play / || Pause. [ ] Stop. () Record,  > Forward, >> End
+6. Include [New] button that clears all. 
+7. Include [Load...] button that chooses a TunoTation .tuno file to load .
+8. Include [Show Tunotes] button that opens the TunoTation page. 
+9. Show the elapsed/total time and current Measure:Note. 
+   (In the mockup show it as `00:00 / 00:16 Measure: 27:2/4`).
+10. Current note shows last measure and note played, and optionally its duration into time in note dimensions. 
+eg. absolute: 27:1.4:8/16(3) means measure 27 is playing octave 1, hour 4 (that's G#) duration 8/16 and already played for the duration of 3 of them. 
+11. All transport-clicks function as expected, playing the notes, if recorded or loaded. 
+With no notes the transport buttons are disabled. 
+   - Record:
+      - Red LED inside button lights up.
+      - Depends on view-state and records percussion, notes, or chords (as TunoTation in memory)
+      - Saves notes and durations in the set mode: absolute (default) or relative.
+      - If Chord is on, it records the chords.
+      - In a future version it records Style sections and audio loops.
+      - In a future version it loads midi to TunoTation.
+      - On the Future TonoTation page there will be an Export as text, and Export as MIDI.
+   - Other actions: Plays back as expected. Moves forward or backwards. 
+11. The menu button opens the settings sidebar with instructions to allow Chrome MIDI 
+12. This sidebar can be closed and exposes `aria-expanded` / `aria-controls`.
 
 ### Workspace
 
@@ -31,10 +44,10 @@ This document describes the current TuneShape visual mockups in `docs/dev/plan/`
    - Rhythm: `Feel the rhythm.`
    - Notes: `Your new instrument.`
    - Tune: `Bring it together.`
-   - Tunotation: `Write the music.`
+   - TunoTation: `Write the music.`
 2. Display the shared motto `Play the music you see. See the music you play.` below the title.
-3. The bottom status bar is a live-region status line. Its default text is `Design preview only · No MIDI is sent`.
-4. Non-Tunotation layouts use a main board plus a right sidebar. Tunotation uses a full-width notation board.
+3. The bottom status bar is a live-region status line. Its default text is `No file loaded`.
+4. Non-TunoTation layouts use a main board plus a right sidebar. TunoTation uses a full-width notation board.
 5. Responsive behavior:
    - At 900 px and below, sidebar cards move below the board.
    - At 760 px and below, the header becomes a two-row layout and the navigation fills the center row.
@@ -42,14 +55,26 @@ This document describes the current TuneShape visual mockups in `docs/dev/plan/`
 
 ### Explicit preview limits
 
-1. MIDI, playback, metronome sound, recording, chat processing, and relative-notation conversion are not implemented.
-2. The preview uses status messages and unavailable-state text to make these limits clear.
+1. MIDI, playback, metronome sound, recording, and relative-notation conversion are implemented in version 1.1 but the mockup html files for a preview snapshots do not funciton.
+
+2. The functionality definition of the app is defined elswhere. This file only deals with the look and feel and detailed layout. 
+
+3. During testing, console messages replace the MIDI playing.
+
+4. Remove the status messages from the mockup screens' status bars. And then delete this line. 
+
+## 2. Central control area: 
+  In all three shape views, `Rhythm`, `Notes` and `Tune`, there is a central rounded rectangle control area. 
+  2.1  In the Rhythm view the area shows the style and bpm. 
+  2.2 In the Notes view the center shows the note and the chord if available. 
+  2.3 In the Tune view the center shows the current chord. 
+  See the views' details for each. 
 
 ## 2. Notes screen
 
-### Visual keyboard
+### 2.1 Visual keyboard
 
-1. Render a clock-like chromatic dodecagon with D / Re anchored at twelve o'clock.
+1. Render a clock-like chromatic dodecagon with #D   (Re) anchored at twelve o'clock.
 2. The twelve chromatic positions, clockwise from twelve o'clock, are:
    `D/Re, D♯/Ri, E/Mi, F/Fa, F♯/Fi, G/Sol, G♯/Si, A/La, A♯/Li, B/Ti, C/Do, C♯/Di`.
 3. Render two nested octave keys for each position:
@@ -58,23 +83,66 @@ This document describes the current TuneShape visual mockups in `docs/dev/plan/`
 4. Natural keys and sharps use the visual keyboard palette:
    - Natural keys use a medium dark fill.
    - Sharp keys use a darker fill.
-   - The active Am chord keys use a blue-tinted fill.
-5. Draw the complete white-key polygon and the Am triangle `A-C-E` over the keyboard.
-6. The center panel identifies `Am`, `A · C · E`, and `PLAYED NOTES`.
-7. Add a glowing radial background, subtle inner dodecagon, hour labels around the outer ring, and a twelve-o'clock anchor marker.
+   - The active played keys use a blue-tinted fill. (in the preview screenshots this is the Am active keys.
+   - In future versions: We'll have Lighting Animation. 
+5. In the Preview: Draw the complete white-key polygon and the Am triangle `A-C-E` over the keyboard.
+6. The center panel identifies the chord and its notes. 
+For the preview write: `Am`, `A · C · E`, and `PLAYED NOTES`.
+7. Add a glowing radial background, subtle inner dodecagon,
+8. If settings/Labels has Show hours/ Add hour labels around the outer ring,
+9. Add an anchor marker on the key of the designated scale key. 
+``In the preview set it on 12.``
 
-### Scale and chord controls
+### 2.4 Notes-view Controls (some shared with other views)
 
-1. The board displays `Minor` and `D` as static selector-style labels; there is no chord dropdown in the scale area.
-2. Metronome control shows an off, non-playing icon button and a sound dropdown containing `Finger snap`.
-3. Clicking the metronome button sets the status to `Metronome sound is not available`.
-4. Chord mode dropdown contains `Single finger`.
-5. Chord progression displays `G, C, D, Em`.
-6. A note key can be activated with a click, Enter, or Space.
-7. Activation updates the center note and status:
-   - Upper/lower octave is shown in the center detail.
-   - Status: `Selected lower octave note D · Design preview only, no MIDI is sent`.
-8. The keyboard remains a preview: key selection is visual and sends no MIDI.
+1. Scale control:  
+   Notes and Tune views have a shared scale control on the top left corner, of the view. 
+   (not above the view as done in an early version. That should be corrected and then remove this line) 
+
+   1.1 Scale: `Chromatic` V   Key: `C` V
+   1.2 Other scale options are: `Major`, `Minor`, `Klezmer`, `Romanian`, `Moroccan`,
+   1.3 Keys are: C C#/Db D D#/Eb E F F#/Gb G
+   1.4 In the preview show scale `Minor` and key `D`. 
+   
+2. Metronome:
+   2.1 Top right of header has a Metronome control icon (default off) and dropdown for metronom sound default: `Finger snap`
+
+   2.2 and a (disabled when metronom disabled) horizontal volume slider:
+   default 75% when on. 
+   2.3 Clicking the metronome button sets the status to 
+       `Metronome {signature: n/m, bpm: nnn}`.
+       and plays the metronome. 
+   2.4 Metronome accent  and speed are set according to settings from the Rhythm view controls.
+
+   
+4. Chord automation controls:
+   4.1 The following are shared on both the `Tune` and `Notes` views: 
+     a. Chord-play mode and 
+     b. Chord Progression On the top right of the view
+   4.2 the Chord-play Mode reads: 
+        Chord: `Single finger`
+      4.2.1 Other options are `auto`, `3 finger`, `off`.  
+      4.2.2 Use the default for the preview.
+  
+   4.3 `Chord progression` displays the planned or detected chord progression.
+      4.3.1 The code progression reads (as seen in the previews): 
+          Chord Progression: `G, C, D, Am`.
+      4.3.2 By default it is empty. Editable, and may be autodetected (but not overwritten) unless played. 
+   6.2  Chord progression attempts to show on same line after Chord
+4.1.0 These two controls should be in their correct location and removed from the current main panel top right)
+      
+
+### The Notes view
+
+8. Playing a note
+   8.1 A note key is played by a click, or by instructions in the chat.
+   8.2 
+
+10. Activation updates the center note and status:
+   - Note: {[+/- interval], octave.hour:letter[#] (solfege)}
+   - Note notation parts are determined in the settings note display section. 
+   - Status: should show if in `debugging` or `testing` mode.
+11. The keyboard remains a preview: key selection is visual and sends no MIDI.
 
 ### Notes sidebar
 
