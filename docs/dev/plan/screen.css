@@ -70,6 +70,7 @@ h1 { margin-top: 8px; font-size: clamp(26px, 3vw, 36px); font-weight: 600; lette
 .legend { display: inline-flex; gap: 7px; align-items: center; }
 .legend i { width: 8px; height: 8px; border-radius: 50%; background: #cfccd9; }
 .legend i.blue { background: #73a4ff; }
+.legend i.red { background: #ff6c78; }
 .legend i.purple { background: #b09aff; }
 .sidebar { display: flex; flex-direction: column; gap: 14px; }
 .preview-card { padding: 16px 21px; }
@@ -91,6 +92,18 @@ h1 { margin-top: 8px; font-size: clamp(26px, 3vw, 36px); font-weight: 600; lette
 #chat-input { min-width: 0; width: 100%; padding: 9px; color: #e9e9f3; background: #161720; border: 1px solid #383747; border-radius: 8px; font-size: 11px; }
 #chat-form button { width: 34px; color: #171321; background: #aa96ff; border: 0; border-radius: 8px; font-size: 17px; }
 .tune-board, .notation-board { padding: 25px; }
+.phrase-select, .chord-select { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 18px; }
+.phrase-button, .chord-button { padding: 7px 10px; color: #b7b7c8; background: #242431; border: 1px solid #393949; border-radius: 7px; font-size: 11px; }
+.phrase-button.active, .chord-button.active { color: #f3edff; background: #373147; border-color: #9c87ff; }
+.phrase-shape { max-width: 650px; margin: 10px auto 0; }
+.tune-phrase-visual { display: block; width: 100%; height: auto; }
+.example-lyrics { margin-top: 18px; padding: 15px; color: #d3cfdf; background: #20202c; border-radius: 9px; font-size: 12px; line-height: 1.8; }
+.example-lyrics .micro { margin-bottom: 5px; }
+.rhythm-pattern-list h3 { margin-top: 18px; color: #e4e1ee; font-size: 12px; }
+.rhythm-pattern-list h3 span { float: right; font-size: 10px; }
+.rhythm-blue { color: #73a4ff; }
+.rhythm-red { color: #ff6c78; }
+.pattern-hint { margin-top: 20px; color: #9291a4; font-size: 11px; line-height: 1.5; }
 .tune-heading { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; align-items: end; }
 .tune-heading h2 { margin-top: 8px; font-size: 22px; }
 .tune-heading p, .tune-caption, .notation-disclaimer { margin-top: 7px; color: #9291a4; font-size: 11px; line-height: 1.5; }

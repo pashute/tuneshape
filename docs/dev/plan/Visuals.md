@@ -19,19 +19,22 @@
 9. Suggestions: Import a song from YouTube; set instrument sound to guitar riffs from American Pie; make the rhythm more bouncy.
 
 ## 3. Rhythm
-1. Four 4/4 bars; sixteen beats; thin rim divisions.
-2. Kick / bass drum: blue; beats 1, 5, 9; beat 13 skipped.
-3. Snare: beats 2–4 in each bar; beat 1 of each bar skipped.
+1. Phrase: four measures of sixteen sixteenth-note subdivisions; 64 positions.
+2. Kick / bass drum: thick inner blue shape; subdivisions 1, 5, 9 in each measure.
+3. Snare: red outer shape; subdivisions 3, 4, 5 / 3, 4, 5 / 4 / 3, 5.
 4. Drum families: 1. Snare; 2. Hi-hat open / closed; 3. Tom low / high; 4. Cymbals crash / ride; 5. Kick; 6. Extra rimshot / hand clap.
-5. Tempo: 96 BPM; step toggles: visual preview only.
+5. Tempo: 96 BPM; lines between played drum positions; data entry not shown.
 
 ## 4. Tune
 1. Progression: G, C, D, Am.
-2. Four measures; individual beat notes; bright, larger selected note on small note shape.
+2. Four-measure rhythm shape; small Notes shape at each played note position; bright note label.
 3. Show controls: drums unchecked; chords checked.
-4. Percussion absent by default; no drum audio.
-5. Chord shapes inside each measure; two chords as superimposed crossing triangles.
-6. Chord quality / style labels where space permits.
+4. Percussion shapes hidden by default; no drum audio.
+5. Small current-chord Notes shape in center; choose measure and chord; multiple chords as superimposed triangles.
+6. Outer line connecting played notes; brightness and border thickness: future loudness indication.
+7. Melody: re mi faaa / mi fa reee / mi fa dodo re / ti re reee; repeat three times.
+8. Final phrase: first three measures repeated; ending faa re re mimimi z reeee.
+9. Subdivision placement and durations: illustrative; original example lyrics; no playback.
 
 ## 5. Tunotation
 1. Notes and tune only; no rhythm view; colored spreadsheet-style measure tables.
