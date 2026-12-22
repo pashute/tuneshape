@@ -3,7 +3,7 @@ const views = {
   rhythm: { title: 'Feel the rhythm.', label: 'Rhythm', file: 'rhythm.screenshot.html', icon: 'drum' },
   notes: { title: 'Your new instrument.', label: 'Notes', file: 'notes.screenshot.html', icon: 'keyboard' },
   tune: { title: 'Bring it together.', label: 'Tune', file: 'tune.screenshot.html', icon: 'speaker' },
-  tunotation: { title: 'Write the music.', label: 'Tunotation', file: 'TunoTation.screenshot.html', icon: 'score' }
+  tunotes: { title: 'Write the music.', label: 'Tunotes', file: 'Tunotes.screenshot.html', icon: 'score' }
 };
 const icons = {
   keyboard: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v8m4-8v8m4-8v8m4-8v8M7 13h12"/>',
@@ -306,6 +306,11 @@ function tuneBoard() {
 
 function notationBoard() {
   return `<div class="notation-board">
+    <header class="song-header">
+      <div><span class="micro">TUNESHAPE SONG · TUNOTES</span><h2>Two To Do</h2><p>Words and tune by Moussa Yashir aka Pashute</p></div>
+      <dl class="song-metadata"><div><dt>Signature</dt><dd>4/4</dd></div><div><dt>Note unit</dt><dd>1/16</dd></div><div><dt>Measures per line</dt><dd>4</dd></div><div><dt>Chords</dt><dd>Em · Em · F · Em</dd></div></dl>
+      <p class="basic-tune"><strong>Basic tune</strong> mi (octave up) mi, (down) re, (up) mi-mi; (octave down) mi mi (up) fa, (down and up) re-mi</p>
+    </header>
     <div class="notation-options">
       <label>Measures per phrase <input id="phrase-measures" type="number" min="1" max="64" value="16"></label>
       <label>Measures per row <input id="measures-per-row" type="number" min="1" max="8" value="4"></label>
@@ -314,21 +319,40 @@ function notationBoard() {
       <label>BPM <input id="notation-bpm" type="number" min="1" value="96"></label>
       <fieldset><legend>Pitch</legend><label><input type="radio" name="notation-mode" value="absolute" checked> Absolute</label><label><input type="radio" name="notation-mode" value="relative"> Relative</label></fieldset>
     </div>
-    <div class="notation-help"><strong>Anchor: D3 · 12 o’clock</strong><span>Absolute: <code>octave.hour:duration</code> · Relative: <code>+/-semitones:duration</code> · Pause: <code>z:duration</code></span><span>Across measures: <code>(span: n)</code> · Optional new-measure position: <code>(beat: 2.5/8)</code> = 5/16 · Prefix / suffix instructions: <code>(cresc, pp, ff, pizz)</code></span></div>
-    <p class="notation-label">CHESS EXAMPLE NOTES · START SUBDIVISION AND DURATION</p>
-    <div id="notation-measures" class="notation-measures" aria-label="Notation measures"></div>
-    <section class="song-example"><h3>Two To Do · source example</h3><p>Words and Tune: Moussa Yashir aka Pashute · 4/4 · 1/16 · Em, Em, F, Em</p>
-      <p>Display preference: four measures per line · source notation from <a href="song.yaml">song.yaml</a></p>
-      <div class="song-line"><strong>Opening sounds · ECG beeps · faint echo</strong><div class="song-words"><span>beep</span><span>–</span><span>beep</span><span>–</span><span>beep</span><span>–</span><span>beep</span></div><code>x4 {M1-M4: 2.2:2 z:2}, etc.</code></div>
-      <div class="song-line"><strong>Opening chorus · repeat 3 times · faint echo</strong><div class="song-words"><span>toot! –<code>M3: 1.2:2 z:2</code></span><span>toot! –<code>(+12) 2.2:2 z:2</code></span><span>too –<code>M4: (-2) 1.12:3 z:1</code></span><span>toodoot<code>(+2,0) 2.2:1 2.2:3</code></span></div></div>
-      <div class="song-line"><strong>Punchline</strong><div class="song-words"><span>it<code>M9: 1.2:1</code></span><span>takes<code>1.2:1</code></span><span>two<code>(+1) 1.3:2</code></span><span>to<code>(-3) 0.12:2</code></span><span>do<code>(+2) 1.2:4</code></span></div></div>
-    </section>
-    <p class="notation-disclaimer">Illustrative notes only · Recording and notation conversion are not available in this preview.</p>
+    <div class="notation-help"><strong>Anchor: D3 · 12 o’clock</strong><span>Absolute: <code>octave.hour:duration</code> · Relative: <code>+/-semitones:duration</code> · Rest: <code>z:duration</code></span><span>Across measures: <code>(span: n)</code> · Position: <code>(beat: 2.5/8)</code> = 5/16 · Prefix/suffix instructions: <code>(cresc, pp, ff, pizz)</code></span></div>
+    <div id="notation-measures" class="notation-measures" aria-label="Two To Do score measures">
+      <table class="notation-table score-table">
+        <caption>Opening sounds · ECG beeps · faint echo · repeat four times</caption>
+        <thead><tr><th scope="col">Measure 1</th><th scope="col">Measure 2</th><th scope="col">Measure 3</th><th scope="col">Measure 4</th></tr></thead>
+        <tbody>
+          <tr><td colspan="4"><div class="score-lyrics">beep · – · beep · – · beep · – · beep</div><div class="score-position">(M1–M4)</div></td></tr>
+          <tr><td colspan="4"><div class="score-events"><span class="repeat-open">×4 {</span><span class="score-event"><small>2.</small><strong>2</strong><small>:2</small></span><span class="score-event score-rest">z:2</span><span class="repeat-close">}</span></div></td></tr>
+        </tbody>
+      </table>
+      <table class="notation-table score-table">
+        <caption>Opening chorus · lines 1–3 · faint echo · repeat three times</caption>
+        <thead><tr><th scope="col">Measure 3</th><th scope="col">Measure 4</th></tr></thead>
+        <tbody>
+          <tr><td colspan="2"><div class="score-lyrics">toot! · – · toot! · – · too · – · toodoot</div><div class="score-position">(M3)</div></td></tr>
+          <tr><td colspan="2"><div class="score-events"><span class="repeat-open">×3 {</span><span class="score-event"><small>1.</small><strong>2</strong><small>:2</small></span><span class="score-event score-rest">z:2</span><span class="score-event score-relative">(+12)</span><span class="score-event"><small>2.</small><strong>2</strong><small>:2</small></span><span class="score-event score-rest">z:2</span><span class="score-position">(M4)</span><span class="score-event score-relative">(-2)</span><span class="score-event"><small>1.</small><strong>12</strong><small>:3</small></span><span class="score-event score-rest">z:1</span><span class="score-event score-relative">(+2,0)</span><span class="score-event"><small>2.</small><strong>2</strong><small>:1</small></span><span class="score-event"><small>2.</small><strong>2</strong><small>:3</small></span><span class="repeat-close">}</span></div></td></tr>
+        </tbody>
+      </table>
+      <table class="notation-table score-table">
+        <caption>Punchline</caption>
+        <thead><tr><th scope="col">Measure 9</th></tr></thead>
+        <tbody>
+          <tr><td><div class="score-lyrics">it · takes · two · to · do</div><div class="score-position">(M9)</div></td></tr>
+          <tr><td><div class="score-events"><span class="score-event"><small>1.</small><strong>2</strong><small>:1</small></span><span class="score-event"><small>1.</small><strong>2</strong><small>:1</small></span><span class="score-event score-relative">(+1)</span><span class="score-event"><small>1.</small><strong>3</strong><small>:2</small></span><span class="score-event score-relative">(-3)</span><span class="score-event"><small>0.</small><strong>12</strong><small>:2</small></span><span class="score-event score-relative">(+2)</span><span class="score-event"><small>1.</small><strong>2</strong><small>:4</small></span></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="percussion-score"><strong>Percussion · Heart beat pounding</strong> Tudum Tudum + Ta Takatah, Tata taTaka Tam · <code>4x {foot:3 stick:1} + {foot:2 snare: 1, 1, foot:4. stick: 1,2,1 snare: 2,2 foot:4}</code></p>
+    <p class="notation-disclaimer">Source notation from <a href="song.yaml">song.yaml</a>. Playback, recording and notation conversion are unavailable in this preview; unspecified timing is not inferred.</p>
   </div>`;
 }
 
 function sideContent() {
-  if (view === 'tunotation') return `<section class="card"><div class="card-title"><h2>Tunotation</h2><span class="badge">PREVIEW</span></div><p class="subtle">A space for your tune's notation. Editing is not available in this design preview.</p></section>`;
+  if (view === 'tunotes') return `<section class="card"><div class="card-title"><h2>Tunotes</h2><span class="badge">PREVIEW</span></div><p class="subtle">A space for your tune's notation. Editing is not available in this design preview.</p></section>`;
   if (view === 'rhythm') {
     return `<section class="card rhythm-card"><div class="card-title"><h2>Rhythm entry</h2><span class="badge">4 × 16:16</span></div>
       <p class="pattern-hint">Choose up to two drums. Enter hit positions 1–16, separated by spaces or commas. Leave blank for silence.</p>
@@ -355,7 +379,7 @@ const current = views[view];
 document.getElementById('app').innerHTML = `<div class="app-shell">
   <header class="topbar"><div class="brand"><span class="brand-mark">✳</span><span>TuneShape</span><small>v1.0.1</small></div>
     <div class="top-center"><div class="navigation-row"><nav class="view-switch" aria-label="Screen previews">${Object.entries(views).map(([key, item]) => `<a href="${item.file}" class="${view === key ? 'active' : ''}" ${view === key ? 'aria-current="page"' : ''}>${icon(item.icon)} ${item.label}</a>`).join('')}</nav>
-      <a class="show-notation" href="TunoTation.screenshot.html" aria-label="Show Tunotation">Show</a></div>
+      <a class="show-notation" href="Tunotes.screenshot.html" aria-label="Show Tunotes">Show Tunotes</a></div>
       <div class="transport-controls" role="group" aria-label="Transport controls">
         <button type="button" class="transport-text" data-preview-action="New">New</button><button type="button" class="transport-text" data-preview-action="Load">Load…</button>
         ${['rewind', 'back', 'play', 'pause', 'stop', 'record', 'forward', 'end'].map(action => `<button type="button" class="transport-button ${action}" data-action="${action}" aria-label="${action[0].toUpperCase() + action.slice(1)}" title="${action[0].toUpperCase() + action.slice(1)}">${icon(action)}</button>`).join('')}
@@ -364,6 +388,7 @@ document.getElementById('app').innerHTML = `<div class="app-shell">
     <div class="top-actions"><div class="header-metronome"><button type="button" class="icon-button metronome" id="metronome-button" aria-label="Metronome" aria-pressed="false">${icon('metronome')}</button><label class="sr-only" for="metronome-sound">Metronome sound</label><select id="metronome-sound"><option>Finger snap</option></select><label class="sr-only" for="metronome-volume">Metronome volume</label><input id="metronome-volume" type="range" min="0" max="100" value="75" disabled></div><button class="icon-button" id="settings-button" aria-label="Settings" aria-expanded="false" aria-controls="settings">${icon('menu')}</button>
       <section class="settings" id="settings" aria-label="Settings" hidden><div class="card-title"><h2>Settings</h2><button type="button" class="transport-text" id="settings-close">Close</button></div>
         <form id="settings-form">
+        <fieldset><legend>Appearance and language</legend><label>Scheme <select aria-label="Color scheme"><option>Dark V</option></select></label><button type="button" class="language-button" disabled>Language</button></fieldset>
         <fieldset><legend>MIDI</legend><label>Input <select><option>None</option></select></label><label>Output <select><option>None</option></select></label><p>Allow MIDI access in Chrome site settings and connect a device.</p></fieldset>
         <fieldset><legend>Note display and labels</legend><label><input type="checkbox" checked> Letters</label><label><input type="checkbox" checked> Solfege</label><label><input type="checkbox"> Octave</label><label><input type="checkbox" checked> Show hours</label><label><input type="checkbox"> Interval</label><label>Anchor <select><option>D3 · 12 o'clock</option></select></label></fieldset>
         <fieldset><legend>Notation and playback</legend><label>Pitch <select><option>Absolute</option><option>Relative</option></select></label><label>Duration <select><option>1/16</option></select></label><label>Measures per phrase <input type="number" min="1" max="64" value="16"></label><label>Measures per row <input type="number" min="1" max="8" value="4"></label><label><input type="checkbox"> Original lyrics</label><label><input type="checkbox"> Syllabic lyrics</label><label>Signature <input value="4/4"></label><label>Tempo <input type="number" min="1" value="96"></label><label>Metronome sound <select><option>Finger snap</option></select></label><label>Volume <input type="range" min="0" max="100" value="75"></label></fieldset>
@@ -372,13 +397,13 @@ document.getElementById('app').innerHTML = `<div class="app-shell">
         <button type="submit" class="apply-rhythm">Apply</button><p id="settings-feedback" role="status"></p></form></section></div>
   </header>
   <main class="workspace"><div class="intro"><div><span class="eyebrow">YOUR CREATIVE SPACE / ${current.label.toUpperCase()}</span><h1>${current.title}</h1><p>Play the music you see. See the music you play.</p></div><div class="intro-label"><span class="live-dot"></span> A LITTLE SPACE TO CREATE</div></div>
-    <div class="layout ${view === 'tunotation' ? 'notation-layout' : ''}"><section class="board" aria-label="${current.label} shape">
+    <div class="layout ${view === 'tunotes' ? 'notation-layout' : ''}"><section class="board" aria-label="${current.label} shape">
       ${view === 'notes' || view === 'tune' ? musicControls() : view === 'rhythm' ? `<div class="board-header"><div class="selectors"><div><span class="selector-label">Phrase</span><span class="selector-value">4 × 16:16 <span class="chevron">⌄</span></span></div>
       <div><span class="selector-label">Tempo</span><span class="selector-value">96 BPM <span class="chevron">⌄</span></span></div></div>
       <span class="board-hint"><span class="hint-icon">?</span> Four measures · 16 subdivisions each</span></div>` : ''}
-      ${view === 'tunotation' ? notationBoard() : view === 'tune' ? tuneBoard() : `<div class="shape-wrap">${view === 'rhythm' ? rhythmShape() : shape()}</div>
+      ${view === 'tunotes' ? notationBoard() : view === 'tune' ? tuneBoard() : `<div class="shape-wrap">${view === 'rhythm' ? rhythmShape() : shape()}</div>
       <div class="board-footer">${view === 'rhythm' ? `<span class="legend"><i class="blue"></i> ${drumNames[0]}</span><span class="legend"><i class="red"></i> ${drumNames[1]}</span>` : '<span class="legend"><i></i> White keys</span><span class="legend"><i class="blue"></i> Am chord</span><span class="legend"><i class="purple"></i> D scale anchor</span>'}</div>`}</section>
-      ${view === 'tunotation' ? '' : `<aside class="sidebar">${view === 'notes' ? notesSidebar() : view === 'rhythm' ? sideContent() : `${sideContent()}<section class="card activity"><div class="card-title"><h2>${view === 'tune' ? 'Your session' : 'A little inspiration'}</h2><span class="subtle">✳</span></div>
+      ${view === 'tunotes' ? '' : `<aside class="sidebar">${view === 'notes' ? notesSidebar() : view === 'rhythm' ? sideContent() : `${sideContent()}<section class="card activity"><div class="card-title"><h2>${view === 'tune' ? 'Your session' : 'A little inspiration'}</h2><span class="subtle">✳</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('spark')}</span><span><strong>${view === 'rhythm' ? 'Start with a pulse' : 'See how it all connects'}</strong>${view === 'rhythm' ? 'Every beat has a place.' : 'Music is a shape waiting to happen.'}</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('clock')}</span><span><strong>Take your time</strong>Experiment, listen, and explore.</span></div></section>`}</aside>`}</div>
     <div class="status" role="status" aria-live="polite"><span class="status-dot"></span><b>STATUS</b><span id="status-message">No file loaded</span></div>
@@ -507,11 +532,11 @@ if (view === 'tune') {
   });
   renderTune();
 }
-if (view === 'tunotation') {
+if (view === 'tunotes') {
   const phraseInput = document.getElementById('phrase-measures');
   const rowInput = document.getElementById('measures-per-row');
   const container = document.getElementById('notation-measures');
-  const renderNotation = () => {
+  const updateNotation = () => {
     const phraseCount = Number(phraseInput.value);
     const perRow = Number(rowInput.value);
     if (!phraseInput.checkValidity() || !rowInput.checkValidity() || !Number.isInteger(phraseCount) || !Number.isInteger(perRow)) {
@@ -520,17 +545,12 @@ if (view === 'tunotation') {
     }
     const relative = document.querySelector('input[name="notation-mode"]:checked').value === 'relative';
     container.style.setProperty('--measures-per-row', perRow);
-    container.innerHTML = Array.from({ length: phraseCount }, (_, index) => {
-      const examples = !relative && index < 16 ? phraseMeasures(Math.floor(index / 4))[index % 4] : [];
-      const hour = { D: 12, E: 2, F: 3, C: 10, B: 9 };
-      return `<table class="notation-table"><caption>Measure ${index + 1}</caption><thead><tr><th scope="col">Start</th><th scope="col">Note : duration</th></tr></thead><tbody>${examples.length ? examples.map(([note, start, duration]) => `<tr><td>${start}/16</td><td>${note === 'z' ? 'z' : `3.${hour[note]}`}:${duration}/16</td></tr>`).join('') : '<tr><td colspan="2">—</td></tr>'}</tbody></table>`;
-    }).join('');
     statusMessage.textContent = rhythmStorageError || (relative ? 'Relative notation conversion is not available in this design preview.' : 'No file loaded');
   };
-  phraseInput.addEventListener('change', renderNotation);
-  rowInput.addEventListener('change', renderNotation);
-  document.querySelectorAll('input[name="notation-mode"]').forEach(input => input.addEventListener('change', renderNotation));
-  renderNotation();
+  phraseInput.addEventListener('change', updateNotation);
+  rowInput.addEventListener('change', updateNotation);
+  document.querySelectorAll('input[name="notation-mode"]').forEach(input => input.addEventListener('change', updateNotation));
+  updateNotation();
 }
 document.querySelectorAll('.note-key').forEach(key => {
   const activate = () => {

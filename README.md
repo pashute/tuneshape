@@ -4,7 +4,7 @@ Shape your music.  To be continued. Stay tuned!
 
 *Screenshots: rhythm examples, tunes note example, chord example, measure example, animated play example.*
 
-The design previews in `docs/dev/plan/` include Notes, Rhythm, Tune, and Tunotation; see [`Visuals.md`](docs/dev/plan/Visuals.md).
+The design previews in `docs/dev/plan/` include Notes, Rhythm, Tune, and Tunotes; see [`Visuals.md`](docs/dev/plan/Visuals.md).
 They are visual mockups; playback, MIDI, metronome sound, and chat are not implemented.
 
 ## Tuneshape fun

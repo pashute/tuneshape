@@ -52,7 +52,7 @@ src/
     rhythm/
     notes/
     tune/
-    tunotation/
+    tunotes/
     settings/
     chat/
   music/
@@ -84,7 +84,17 @@ current HTML mockups remain independent design previews.
 - Run type checking, lint, focused unit tests and affected end-to-end tests in
   CI. No UI component unit-test suite is planned.
 
-### Future versions: feature-test organization
+## Future versions
+
+- **MIDI to Tunotes and Tunotes to MIDI:** Add conversion in both directions.
+- **Internationalization:** Translate the interface into additional
+  languages, including Hebrew and Japanese, with bidirectional layout support
+  for Hebrew.
+- **Themes:** Add theme selection in version 1.1 using the free, MIT-licensed
+  `@shopify/restyle` package. Add the dependency when the feature is
+  implemented.
+
+### Feature-test organization
 
 This tree is a future plan only; do not create it until feature testing is
 scheduled:
@@ -95,7 +105,7 @@ testing/
     rhythm/
     notes/
     tune/
-    tunotation/
+    tunotes/
     settings/
     chat/
     midi/
