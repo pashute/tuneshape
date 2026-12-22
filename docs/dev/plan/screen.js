@@ -1,13 +1,16 @@
 const view = document.documentElement.dataset.view;
 const views = {
-  notes: { title: 'Find your sound.', subtitle: 'A new way to see the notes you play.', label: 'Notes', file: 'notes.screenshot.html', icon: 'keyboard' },
-  rhythm: { title: 'Feel the rhythm.', subtitle: 'Give your ideas a pulse and make them move.', label: 'Rhythm', file: 'rhythm.screen.html', icon: 'drum' },
-  tune: { title: 'Bring it together.', subtitle: 'Where your notes and rhythm find their shape.', label: 'Tune', file: 'tune.screen.html', icon: 'speaker' }
+  rhythm: { title: 'Feel the rhythm.', label: 'Rhythm', file: 'rhythm.screenshot.html', icon: 'drum' },
+  notes: { title: 'Find your sound.', label: 'Notes', file: 'notes.screenshot.html', icon: 'keyboard' },
+  tune: { title: 'Bring it together.', label: 'Tune', file: 'tune.screenshot.html', icon: 'speaker' },
+  tunotation: { title: 'Write the music.', label: 'Tunotation', file: 'tunotation.screenshot.html', icon: 'score' }
 };
 const icons = {
   keyboard: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v8m4-8v8m4-8v8m4-8v8M7 13h12"/>',
   drum: '<ellipse cx="12" cy="7" rx="8" ry="3"/><path d="M4 7v9c0 1.7 3.6 3 8 3s8-1.3 8-3V7M7 10v7m10-7v7M8 3l2 2m6-2-2 2"/>',
   speaker: '<path d="M4 10v4h4l5 4V6l-5 4H4zm12-1a4 4 0 0 1 0 6m2-9a8 8 0 0 1 0 12"/>',
+  score: '<path d="M3 5h18M3 9h18M3 13h18M3 17h18M3 21h18M15 5v10"/><ellipse cx="12.5" cy="16" rx="2.5" ry="1.5" transform="rotate(-20 12.5 16)"/>',
+  metronome: '<path d="M9 3h6l5 18H4L9 3zm3 4v8m0-3 5-5M9 18h6"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   spark: '<path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3zM18 16l.5 2 2 .5-2 .5-.5 2-.5-2-2-.5 2-.5z"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'
@@ -30,22 +33,27 @@ const polygon = radius => points(Array.from({ length: 12 }, (_, i) => [radius, i
 function shape() {
   const isRhythm = view === 'rhythm';
   const whitePositions = notes.map((note, i) => note[2] ? [284, i] : null).filter(Boolean);
-  const chordPositions = [2, 7, 10].map(i => [158, i]);
+  const chordPositions = [2, 7, 10].map(i => [177, i]);
   const keys = notes.map(([letter, solfege, white], i) => {
-    const [x, y] = point(218, i);
+    const renderKey = (lower = false) => {
+    const [x, y] = point(lower ? 153 : 218, i);
     const [hx, hy] = point(302, i);
     const selected = !isRhythm && chord.has(letter);
     const label = isRhythm ? String(i + 1).padStart(2, '0') : letter;
     const secondary = isRhythm ? (i % 3 === 0 ? 'BEAT' : 'step') : solfege;
     const fill = selected ? '#303e60' : (white ? '#282a36' : '#1a1b25');
     const stroke = selected ? '#779cfa' : (white ? '#595967' : '#343440');
-    const wedge = points([[184, i - .5], [250, i - .5], [250, i + .5], [184, i + .5]]);
-    return `<g class="note-key ${white ? '' : 'key-sharp'}" role="button" tabindex="0" aria-label="${isRhythm ? `Rhythm step ${i + 1}` : `${letter}, ${solfege}${i === 0 ? ', anchor at 12 o’clock' : ''}`}" data-note="${label}">
+    const inner = lower ? 123 : 184;
+    const outer = lower ? 181 : 250;
+    const wedge = points([[inner, i - .5], [outer, i - .5], [outer, i + .5], [inner, i + .5]]);
+    return `<g class="note-key ${white ? '' : 'key-sharp'} ${lower ? 'lower-key' : ''}" role="button" tabindex="0" aria-label="${isRhythm ? `Rhythm step ${i + 1}` : `${letter}, ${solfege}, ${lower ? 'lower octave' : 'upper octave'}${i === 0 ? ', scale anchor at 12 o’clock' : ''}`}" data-note="${label}" data-octave="${lower ? 'lower' : 'upper'}">
       <polygon class="key-shape" points="${wedge}" fill="${fill}" stroke="${stroke}" stroke-width="1"/>
       <text class="key-letter" x="${x}" y="${y - 2}" text-anchor="middle" dominant-baseline="middle">${label}</text>
-      <text class="key-do" x="${x}" y="${y + 15}" text-anchor="middle">${secondary}</text>
-      <text class="hour" x="${hx}" y="${hy + 3}" text-anchor="middle">${i === 0 && !isRhythm ? '⚓ 12' : (i || 12)}</text>
+      <text class="key-do" x="${x}" y="${y + 15}" text-anchor="middle">${lower ? 'lower' : secondary}</text>
+      ${lower ? '' : `<text class="hour" x="${hx}" y="${hy + 3}" text-anchor="middle">${i === 0 && !isRhythm ? '⚓ 12' : (i || 12)}</text>`}
     </g>`;
+    };
+    return renderKey() + (isRhythm ? '' : renderKey(true));
   }).join('');
   const rhythmLines = [0, 3, 6, 9].map(i => {
     const [x, y] = point(150, i);
@@ -60,9 +68,10 @@ function shape() {
     <polygon points="${polygon(184)}" fill="#151720" stroke="#42404f"/>
     <polygon points="${polygon(164)}" fill="none" stroke="#30303e" stroke-dasharray="3 7"/>
     ${isRhythm ? rhythmLines : `<polygon points="${points(whitePositions)}" fill="none" stroke="#e4e0ea" stroke-opacity=".5" stroke-width="1.4"/>
-      <polygon points="${points(chordPositions)}" fill="#739dff" fill-opacity=".09" stroke="#78a8ff" stroke-width="2"/>
-      ${chordPositions.map(([r, p]) => { const [x, y] = point(r, p); return `<circle cx="${x}" cy="${y}" r="7" fill="#81aaff" opacity=".35" filter="url(#blur)"/><circle cx="${x}" cy="${y}" r="3.5" fill="#a0bdff"/>`; }).join('')}`}
-    ${keys}
+      ${keys}
+      <g pointer-events="none"><polygon points="${points(chordPositions)}" fill="#739dff" fill-opacity=".09" stroke="#78a8ff" stroke-width="2"/>
+      ${chordPositions.map(([r, p]) => { const [x, y] = point(r, p); return `<circle cx="${x}" cy="${y}" r="7" fill="#81aaff" opacity=".35" filter="url(#blur)"/><circle cx="${x}" cy="${y}" r="3.5" fill="#a0bdff"/>`; }).join('')}</g>`}
+    ${isRhythm ? keys : ''}
     <rect x="231" y="267" width="158" height="86" rx="12" fill="#1e1f2c" stroke="#454252"/>
     <text x="310" y="290" text-anchor="middle" fill="#9291a4" font-size="9" font-weight="700" letter-spacing="1.5">${isRhythm ? 'CURRENT PATTERN' : 'PLAYED NOTES'}</text>
     <text id="shape-main" x="310" y="318" text-anchor="middle" fill="${isRhythm ? '#c8b7ff' : '#a9c3ff'}" font-size="22" font-weight="700">${isRhythm ? '4 / 4' : 'Am'}</text>
@@ -70,7 +79,44 @@ function shape() {
   </svg>`;
 }
 
+function miniShape(kind) {
+  const vertices = Array.from({ length: 12 }, (_, i) => {
+    const angle = (i * 30 - 90) * Math.PI / 180;
+    return [60 + 48 * Math.cos(angle), 60 + 48 * Math.sin(angle)];
+  });
+  const outline = vertices.map(p => p.join(',')).join(' ');
+  const active = kind === 'rhythm' ? [0, 3, 6, 9] : [0, 2, 5, 7, 10];
+  return `<svg class="mini-shape" viewBox="0 0 120 120" aria-hidden="true">
+    <polygon points="${outline}" fill="#1b1b28" stroke="#4a465a"/>
+    <polygon points="${active.map(i => vertices[i].join(',')).join(' ')}" fill="${kind === 'rhythm' ? '#a68eff' : '#73a4ff'}" fill-opacity=".1" stroke="${kind === 'rhythm' ? '#a68eff' : '#73a4ff'}" stroke-width="2"/>
+    ${vertices.map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${active.includes(i) ? 3.5 : 2}" fill="${active.includes(i) ? (kind === 'rhythm' ? '#b9a5ff' : '#a0bdff') : '#585568'}"/>`).join('')}
+    <text x="60" y="64" text-anchor="middle" fill="#e1dafa" font-size="12" font-weight="700">${kind === 'rhythm' ? '4 / 4' : 'Am'}</text>
+  </svg>`;
+}
+
+function notesSidebar() {
+  return `<section class="card preview-card"><div class="card-title"><h2>Rhythm</h2><a href="rhythm.screenshot.html">Open view →</a></div>
+    <div class="preview-content">${miniShape('rhythm')}<div><strong>4 / 4</strong><p>96 BPM</p></div></div></section>
+    <section class="card preview-card"><div class="card-title"><h2>Tune</h2><a href="tune.screenshot.html">Open view →</a></div>
+    <div class="preview-content">${miniShape('tune')}<div><strong>Untitled tune</strong><p>Notes and rhythm</p></div></div></section>
+    <section class="card chat"><div class="card-title"><h2>Chat</h2>${icon('spark')}</div>
+    <p>What do you want to do?</p><div class="suggestions">
+      <button type="button">Import a song from YouTube.</button>
+      <button type="button">Set the instrument sound (guitar riffs from American Pie).</button>
+      <button type="button">Make the rhythm more bouncy.</button>
+    </div><form id="chat-form"><label class="sr-only" for="chat-input">Your message</label><input id="chat-input" placeholder="Ask TuneShape…" autocomplete="off"><button type="submit" aria-label="Send message">↑</button></form></section>`;
+}
+
+function notesControls() {
+  return `<div class="notes-controls">
+    <div class="control"><span class="selector-label">Metronome</span><div class="control-row"><button type="button" class="icon-button metronome" id="metronome-button" aria-label="Metronome" aria-pressed="false">${icon('metronome')}</button><label class="sr-only" for="metronome-sound">Metronome sound</label><select id="metronome-sound"><option>Finger snap</option></select></div></div>
+    <div class="control"><label class="selector-label" for="chord-mode">Chord</label><select id="chord-mode"><option>Single finger</option></select></div>
+    <div class="control"><span class="selector-label">Chord progression</span><span class="progression">G, C, D, Em</span></div>
+  </div>`;
+}
+
 function sideContent() {
+  if (view === 'tunotation') return `<section class="card"><div class="card-title"><h2>Tunotation</h2><span class="badge">PREVIEW</span></div><p class="subtle">A space for your tune's notation. Editing is not available in this design preview.</p></section>`;
   if (view === 'rhythm') return `<section class="card"><div class="card-title"><h2>Rhythm pattern</h2><span class="badge">4 / 4</span></div>
     <div class="chord-name">96 <span>BPM · easy pace</span></div><div class="divider"></div><span class="micro">Step sequencer</span>
     <div class="rhythm-grid"><span>Kick</span>${Array.from({ length: 8 }, (_, i) => `<i class="beat ${i === 0 || i === 4 ? 'on' : ''}"></i>`).join('')}
@@ -86,22 +132,22 @@ function sideContent() {
 
 const current = views[view];
 document.getElementById('app').innerHTML = `<div class="app-shell">
-  <header class="topbar"><div class="brand"><span class="brand-mark">✳</span><span>TuneShape</span><small>v1.0.1.1</small></div>
+  <header class="topbar"><div class="brand"><span class="brand-mark">✳</span><span>TuneShape</span><small>v1.0.1</small></div>
     <nav class="view-switch" aria-label="Screen previews">${Object.entries(views).map(([key, item]) => `<a href="${item.file}" class="${view === key ? 'active' : ''}" ${view === key ? 'aria-current="page"' : ''}>${icon(item.icon)} ${item.label}</a>`).join('')}</nav>
     <div class="top-actions"><button class="icon-button" id="settings-button" aria-label="Settings" aria-expanded="false" aria-controls="settings">${icon('menu')}</button>
       <div class="settings" id="settings" hidden><strong>About this preview</strong><p>This is a visual mockup, not a MIDI instrument. Run from a local server with <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>. Web MIDI requires a secure context and permission.</p></div></div>
   </header>
-  <main class="workspace"><div class="intro"><div><span class="eyebrow">YOUR CREATIVE SPACE / ${current.label.toUpperCase()}</span><h1>${current.title}</h1><p>${current.subtitle}</p></div><div class="intro-label"><span class="live-dot"></span> A LITTLE SPACE TO CREATE</div></div>
+  <main class="workspace"><div class="intro"><div><span class="eyebrow">YOUR CREATIVE SPACE / ${current.label.toUpperCase()}</span><h1>${current.title}</h1><p>Play the music you see. See the music you play.</p></div>${view === 'notes' ? notesControls() : '<div class="intro-label"><span class="live-dot"></span> A LITTLE SPACE TO CREATE</div>'}</div>
     <div class="layout"><section class="board" aria-label="${current.label} shape">
-      <div class="board-header"><div class="selectors"><div><span class="selector-label">${view === 'rhythm' ? 'Time signature' : 'Scale'}</span><span class="selector-value">${view === 'rhythm' ? '4 / 4' : 'Minor'} <span class="chevron">⌄</span></span></div>
+      ${view === 'tunotation' ? '' : `<div class="board-header"><div class="selectors"><div><span class="selector-label">${view === 'rhythm' ? 'Time signature' : 'Scale'}</span><span class="selector-value">${view === 'rhythm' ? '4 / 4' : 'Minor'} <span class="chevron">⌄</span></span></div>
       <div><span class="selector-label">${view === 'rhythm' ? 'Tempo' : 'Key'}</span><span class="selector-value">${view === 'rhythm' ? '96 BPM' : 'D'} <span class="chevron">⌄</span></span></div>
-      ${view === 'rhythm' ? '' : '<div><span class="selector-label">Chord</span><span class="selector-value">Am <span class="chevron">⌄</span></span></div>'}</div>
-      <span class="board-hint"><span class="hint-icon">?</span> ${view === 'rhythm' ? 'A shape for every beat' : 'Click a note to explore'}</span></div>
-      <div class="shape-wrap">${shape()}</div>
-      <div class="board-footer">${view === 'rhythm' ? '<span class="legend"><i class="purple"></i> Beat</span><span class="legend"><i></i> Step</span>' : '<span class="legend"><i></i> White keys</span><span class="legend"><i class="blue"></i> Am chord</span><span class="legend"><i class="purple"></i> D anchor</span>'}</div></section>
-      <aside class="sidebar">${sideContent()}<section class="card activity"><div class="card-title"><h2>${view === 'tune' ? 'Your session' : 'A little inspiration'}</h2><span class="subtle">✳</span></div>
+      ${view === 'rhythm' || view === 'notes' ? '' : '<div><span class="selector-label">Chord</span><span class="selector-value">Am <span class="chevron">⌄</span></span></div>'}</div>
+      <span class="board-hint"><span class="hint-icon">?</span> ${view === 'rhythm' ? 'A shape for every beat' : 'Click a note to explore'}</span></div>`}
+      ${view === 'tunotation' ? `<div class="notation-preview"><span class="micro">UNTITLED TUNE · DESIGN PREVIEW</span><svg viewBox="0 0 600 200" role="img" aria-label="Illustrative musical staff"><g stroke="#777487" stroke-width="1">${[60, 80, 100, 120, 140].map(y => `<line x1="30" y1="${y}" x2="570" y2="${y}"/>`).join('')}</g><text x="45" y="130" fill="#d9d3ea" font-size="75">𝄞</text><text x="150" y="111" fill="#b9a5ff" font-size="42">♪</text><text x="240" y="91" fill="#b9a5ff" font-size="42">♪</text><text x="330" y="121" fill="#b9a5ff" font-size="42">♪</text><text x="420" y="101" fill="#b9a5ff" font-size="42">♪</text></svg><p>Notation is shown for illustration only.</p></div>` : `<div class="shape-wrap">${shape()}</div>
+      <div class="board-footer">${view === 'rhythm' ? '<span class="legend"><i class="purple"></i> Beat</span><span class="legend"><i></i> Step</span>' : '<span class="legend"><i></i> White keys</span><span class="legend"><i class="blue"></i> Am chord</span><span class="legend"><i class="purple"></i> D scale anchor</span>'}</div>`}</section>
+      <aside class="sidebar">${view === 'notes' ? notesSidebar() : `${sideContent()}<section class="card activity"><div class="card-title"><h2>${view === 'tune' ? 'Your session' : 'A little inspiration'}</h2><span class="subtle">✳</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('spark')}</span><span><strong>${view === 'rhythm' ? 'Start with a pulse' : 'See how it all connects'}</strong>${view === 'rhythm' ? 'Every beat has a place.' : 'Music is a shape waiting to happen.'}</span></div>
-      <div class="activity-line"><span class="activity-icon">${icon('clock')}</span><span><strong>Take your time</strong>Experiment, listen, and explore.</span></div></section></aside></div>
+      <div class="activity-line"><span class="activity-icon">${icon('clock')}</span><span><strong>Take your time</strong>Experiment, listen, and explore.</span></div></section>`}</aside></div>
     <div class="transport"><div class="transport-left"><button class="play" id="play-button" aria-label="Preview playback">▶</button><div class="transport-label"><strong>${view === 'rhythm' ? 'Rhythm sketch' : view === 'tune' ? 'Untitled tune' : 'Your sound'}</strong><span>Design preview</span></div></div>
       <div class="transport-center"><span>00:00</span><span class="muted">/</span><span class="muted">00:16</span></div><div class="transport-right">4 / 4 &nbsp; · &nbsp; 96 BPM</div></div>
     <div class="status" role="status" aria-live="polite"><span class="status-dot"></span><b>STATUS</b><span id="status-message">Design preview only · No MIDI is sent</span></div>
@@ -118,9 +164,9 @@ document.getElementById('play-button').addEventListener('click', () => {
 });
 document.querySelectorAll('.note-key').forEach(key => {
   const activate = () => {
-    statusMessage.textContent = `${view === 'rhythm' ? 'Selected step' : 'Selected note'} ${key.dataset.note} · Design preview only, no MIDI is sent`;
+    statusMessage.textContent = `${view === 'rhythm' ? 'Selected step' : `Selected ${key.dataset.octave} octave note`} ${key.dataset.note} · Design preview only, no MIDI is sent`;
     document.getElementById('shape-main').textContent = key.dataset.note;
-    document.getElementById('shape-detail').textContent = view === 'rhythm' ? 'Selected step' : 'Selected note';
+    document.getElementById('shape-detail').textContent = view === 'rhythm' ? 'Selected step' : `${key.dataset.octave} octave`;
   };
   key.addEventListener('click', activate);
   key.addEventListener('keydown', event => {
@@ -129,4 +175,19 @@ document.querySelectorAll('.note-key').forEach(key => {
       activate();
     }
   });
+  if (view === 'notes') {
+    document.getElementById('metronome-button').addEventListener('click', () => {
+      statusMessage.textContent = 'Design preview only · Metronome sound is not available';
+    });
+    document.querySelectorAll('.suggestions button').forEach(button => {
+      button.addEventListener('click', () => {
+        document.getElementById('chat-input').value = button.textContent;
+        document.getElementById('chat-input').focus();
+      });
+    });
+    document.getElementById('chat-form').addEventListener('submit', event => {
+      event.preventDefault();
+      statusMessage.textContent = 'Design preview only · Chat is not available';
+    });
+  }
 });

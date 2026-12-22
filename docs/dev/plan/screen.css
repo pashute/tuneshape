@@ -7,7 +7,7 @@
 }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; background: radial-gradient(ellipse at 50% 30%, #181a2b 0, #0d0e15 47%, #0a0b10 100%); }
-button, a { font: inherit; }
+button, a, input, select { font: inherit; }
 button { cursor: pointer; }
 button:focus-visible, a:focus-visible, [role=button]:focus-visible { outline: 2px solid #a798ff; outline-offset: 4px; }
 .app-shell { max-width: 1600px; min-height: 100vh; margin: auto; }
@@ -35,6 +35,12 @@ h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
 h1 { margin-top: 8px; font-size: clamp(26px, 3vw, 36px); font-weight: 600; letter-spacing: -1.4px; }
 .intro p { color: #858697; font-size: 13px; margin-top: 8px; }
 .intro-label { display: flex; align-items: center; gap: 9px; color: #78798a; font-size: 11px; }
+.notes-controls { display: flex; flex-wrap: wrap; align-items: end; justify-content: flex-end; gap: 18px; }
+.control .selector-label { margin-bottom: 8px; }
+.control-row { display: flex; gap: 6px; align-items: center; }
+.control select, .progression { display: block; min-height: 36px; padding: 8px 10px; color: #e9e9f3; background: #1b1b26; border: 1px solid #343443; border-radius: 8px; font-size: 11px; }
+.metronome { width: 36px; height: 36px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .live-dot { width: 7px; height: 7px; background: #9c87ff; border-radius: 50%; box-shadow: 0 0 12px #9c87ff; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: stretch; }
 .board, .card { background: linear-gradient(145deg, #171820eF, #12131bf5); border: 1px solid #2a2a38; border-radius: 16px; }
@@ -54,6 +60,8 @@ h1 { margin-top: 8px; font-size: clamp(26px, 3vw, 36px); font-weight: 600; lette
 .note-key .key-shape { transition: stroke .15s, fill .15s; }
 .key-letter { fill: #f5f5fa; font-family: 'Space Grotesk', sans-serif !important; font-size: 16px; font-weight: 700; }
 .key-sharp .key-letter { fill: #b4b1c6; font-size: 13px; }
+.lower-key .key-letter { font-size: 13px; }
+.lower-key .key-do { font-size: 8px; }
 .key-do { fill: #8d8e9e; font-size: 9px; }
 .hour { fill: #6b6b7b; font-size: 9px; }
 .board-footer { display: flex; justify-content: center; align-items: center; gap: 21px; padding: 0 15px 25px; color: #848492; font-size: 11px; }
@@ -62,6 +70,25 @@ h1 { margin-top: 8px; font-size: clamp(26px, 3vw, 36px); font-weight: 600; lette
 .legend i.blue { background: #73a4ff; }
 .legend i.purple { background: #b09aff; }
 .sidebar { display: flex; flex-direction: column; gap: 14px; }
+.preview-card { padding: 16px 21px; }
+.preview-card .card-title { margin-bottom: 3px; }
+.preview-card a { color: #a99aee; text-decoration: none; font-size: 10px; }
+.preview-content { display: flex; align-items: center; gap: 16px; }
+.mini-shape { width: 96px; height: 96px; flex-shrink: 0; }
+.preview-content strong { font-size: 12px; }
+.preview-content p, .chat p { margin-top: 6px; color: #9999a9; font-size: 11px; }
+.chat { flex: 1; }
+.chat .card-title { margin-bottom: 8px; }
+.chat .icon { color: #b7a7ff; }
+.suggestions { display: grid; gap: 6px; margin: 13px 0; }
+.suggestions button { padding: 8px 10px; color: #c4c0d3; background: #24232f; border: 1px solid #373543; border-radius: 8px; text-align: left; font-size: 11px; line-height: 1.4; }
+.suggestions button:hover { border-color: #9c87ff; }
+#chat-form { display: flex; gap: 6px; }
+#chat-input { min-width: 0; width: 100%; padding: 9px; color: #e9e9f3; background: #161720; border: 1px solid #383747; border-radius: 8px; font-size: 11px; }
+#chat-form button { width: 34px; color: #171321; background: #aa96ff; border: 0; border-radius: 8px; font-size: 17px; }
+.notation-preview { min-height: 430px; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 35px; }
+.notation-preview svg { width: 100%; max-width: 600px; margin: 25px 0; }
+.notation-preview p { color: #858697; font-size: 11px; }
 .card { padding: 21px; }
 .card-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 19px; }
 .card h2 { font-size: 14px; font-weight: 600; }
@@ -101,6 +128,9 @@ h1 { margin-top: 8px; font-size: clamp(26px, 3vw, 36px); font-weight: 600; lette
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; }
   .sidebar { display: grid; grid-template-columns: repeat(2, 1fr); }
+  .chat { grid-column: 1 / -1; }
+  .intro { flex-wrap: wrap; }
+  .notes-controls { justify-content: flex-start; }
   .shape-wrap { max-width: 600px; }
 }
 @media (max-width: 600px) {
@@ -109,12 +139,14 @@ h1 { margin-top: 8px; font-size: clamp(26px, 3vw, 36px); font-weight: 600; lette
   .brand small { font-size: 10px; }
   .top-actions { grid-column: 2; grid-row: 1; }
   .view-switch { grid-column: 1 / -1; grid-row: 2; justify-content: center; }
-  .view-switch a { flex: 1; justify-content: center; padding: 8px; }
+  .view-switch a { flex: 1; justify-content: center; gap: 3px; padding: 8px 4px; font-size: 10px; }
+  .view-switch .icon { width: 14px; height: 14px; }
   .workspace { padding: 29px 4% 24px; }
   .intro-label, .board-hint, .transport-right { display: none; }
   .board-header { padding: 20px 17px 0; }
   .shape-wrap { margin-top: 2px; }
   .board-footer { gap: 12px; flex-wrap: wrap; font-size: 10px; }
   .sidebar { grid-template-columns: 1fr; }
+  .chat { grid-column: auto; }
   .transport { padding: 12px; }
 }

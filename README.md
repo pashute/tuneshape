@@ -4,6 +4,9 @@ Shape your music.  To be continued. Stay tuned!
 
 *Screenshots: rhythm examples, tunes note example, chord example, measure example, animated play example.*
 
+The design previews in `docs/dev/plan/` include Notes, Rhythm, Tune, and Tunotation.
+They are visual mockups; playback, MIDI, metronome sound, and chat are not implemented.
+
 ## Tuneshape fun
 
 TuneShape (v1.0) is a new type of musical keyboard to view edit and play music with. 
