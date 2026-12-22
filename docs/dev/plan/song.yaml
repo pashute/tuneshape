@@ -14,12 +14,12 @@ basic_tune: "mi (octave up) mi, (down) re, (up) mi-mi; (octave down) mi mi (up) 
 chord_progression: [Em, Em, F, Em]
 percussion:
   description: Heart beat pounding
-  sound: "Tudum Tudum + Ta Takatah, Tata taTaka Tam"
-  score: "4x {foot:3 stick:1} + {foot:2 snare: 1, 1, foot:4. stick: 1,2,1 snare: 2,2 foot:4}"
-  preview_sound: "Ta Ta Ta Ta TumTa Tatumtum tah"
-  opening: "Four ECG beeps over the first two measures. First four measures: foot drum on every second beat."
+  sound: "tha thum"
+  score: "s:1 T:2 z:1 | z:4"
+  opening: "Heart beat: s:1 T:2 z:1 | z:4. Foot drum on beats 2 and 4 of each of the first four measures."
   accompaniment: "Andalusian pattern throughout the supplied lyrics"
-  andalusian: "F s z s F F s z, F s z2 s s F"
+  andalusian: "F s z s | F F s z | F s z2 | s s F z"
+  andalusian_syllables: "ti tah - tah | ta ta tum - | ta tah - - | ti ti tah -"
   notation: "F: foot drum, one beat; s: drumstick, one beat; z: silence, one beat; z2: silence, two beats"
 preview_verse:
   description: "Starts on 1.2, not the lowest D on the current keyboard."
@@ -46,10 +46,11 @@ preview_verse:
 lines:
   - line: 0
     what: opening sounds
-    sound: ECG beeps
+    sound: ECG
     effects: faint echo
-    lyrics: ["beep", "-", "beep", "-", "beep", "-", "beep"]
-    score: "x4 {M1-M4: 2.2:2 z:2}, etc."
+    lyrics: ["BEEP", "BEEP", "BEEP", "BEEP", "BEEP", "BEEP", "BEEP", "BEEP"]
+    score: "x8 {2.2:2 z:2}; twice per measure on beats 1 and 3, in measures 1-4"
+    original_score: "x4 {M1-M4: 2.2:2 z:2}, etc."
   - lines: "1-3"
     what: opening chorus
     sound: woman singer with air keypad

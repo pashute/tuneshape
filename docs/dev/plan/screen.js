@@ -341,6 +341,52 @@ const scoreEvents = events => `<div class="verse-events">${events.map(([pitch, d
     : `<span class="score-relative">${pitch}</span>`;
   return `<div class="verse-event"><div class="verse-pitch">${pitchMarkup}<span class="note-duration">:${duration}</span></div><div class="score-lyrics">${lyric}</div></div>`;
 }).join('')}</div>`;
+const ecgMeasure = [
+  ['2.2', '2', 'BEEP'], ['z', '2', ''], ['2.2', '2', 'BEEP'], ['z', '2', '']
+];
+const footOpening = [
+  { beat: 1, sound: 'Rest', duration: 1, lyric: '–' },
+  { beat: 2, sound: 'Foot', duration: 1, lyric: '' },
+  { beat: 3, sound: 'Rest', duration: 1, lyric: '–' },
+  { beat: 4, sound: 'Foot', duration: 1, lyric: '' }
+];
+const heartbeatOpening = [
+  [
+    { beat: 1, sound: 's', duration: 1, lyric: 'tha' },
+    { beat: 2, sound: 'T', duration: 2, lyric: 'thum' },
+    { beat: 4, sound: 'Rest', duration: 1, lyric: '–' }
+  ],
+  [{ beat: 1, sound: 'Rest', duration: 4, lyric: '–' }]
+];
+const andalusian = [
+  [
+    { beat: 1, sound: 'Foot', duration: 1, lyric: 'ti' },
+    { beat: 2, sound: 'Stick', duration: 1, lyric: 'tah' },
+    { beat: 3, sound: 'Rest', duration: 1, lyric: '–' },
+    { beat: 4, sound: 'Stick', duration: 1, lyric: 'tah' }
+  ],
+  [
+    { beat: 1, sound: 'Foot', duration: 1, lyric: 'ta' },
+    { beat: 2, sound: 'Foot', duration: 1, lyric: 'ta' },
+    { beat: 3, sound: 'Stick', duration: 1, lyric: 'tum' },
+    { beat: 4, sound: 'Rest', duration: 1, lyric: '–' }
+  ],
+  [
+    { beat: 1, sound: 'Foot', duration: 1, lyric: 'ta' },
+    { beat: 2, sound: 'Stick', duration: 1, lyric: 'tah' },
+    { beat: 3, sound: 'Rest', duration: 2, lyric: '– –' }
+  ],
+  [
+    { beat: 1, sound: 'Stick', duration: 1, lyric: 'ti' },
+    { beat: 2, sound: 'Stick', duration: 1, lyric: 'ti' },
+    { beat: 3, sound: 'Foot', duration: 1, lyric: 'tah' },
+    { beat: 4, sound: 'Rest', duration: 1, lyric: '–' }
+  ]
+];
+const percussionRow = (label, events) => `<div class="percussion-row" aria-label="${label}">
+  <div class="percussion-label">${label}</div><div class="percussion-events">${events.map(event =>
+    `<div class="percussion-event" style="grid-column: ${event.beat} / span ${event.duration}"><span>Beat ${event.beat}</span><strong>${event.sound}:${event.duration}</strong><span>${event.lyric}</span></div>`
+  ).join('')}</div></div>`;
 
 function notationBoard() {
   return `<div class="notation-board">
@@ -365,17 +411,19 @@ function notationBoard() {
       <fieldset><legend>Pitch</legend><label><input type="radio" name="notation-mode" value="absolute" checked> Absolute</label><label><input type="radio" name="notation-mode" value="relative"> Relative</label></fieldset>
     </div>
     <div class="notation-help"><strong>Clock anchor: D · 12 o’clock</strong><span>Absolute: <code>octave.hour:duration</code> · Relative: <code>+/-semitones:duration</code> · Rest: <code>z:duration</code></span><span>Across measures: <code>(span: n)</code> · Position: <code>(beat: 2.5/8)</code> = 5/16 · Prefix/suffix instructions: <code>(cresc, pp, ff, pizz)</code></span></div>
-    <p class="notation-label">FOUR ECG BEEPS ACROSS MEASURES 1–2 · THEN THE SINGER</p>
+    <p class="notation-label">ECG OPENING · EIGHT BEEPS ACROSS MEASURES 1–4 · THEN THE SINGER</p>
     <div id="notation-measures" class="notation-measures" aria-label="Two To Do score measures">
       ${Array.from({ length: 12 }, (_, index) => {
-        const events = resolvedVerse[index - 2];
-        const content = events
-          ? scoreEvents(events)
-          : index < 2 ? '<div class="verse-events"><div class="verse-event"><div class="verse-pitch">ECG</div><div class="score-lyrics">beep</div></div><div class="verse-event"><div class="verse-pitch">ECG</div><div class="score-lyrics">beep</div></div></div><div class="score-position">Illustrative placement</div>' : '<div class="ecg-measure">Not supplied</div>';
-        return `<section class="score-measure" aria-label="Measure ${index + 1}"><h3>Measure ${index + 1}</h3>${content}</section>`;
+        const opening = index < 4;
+        const events = opening ? ecgMeasure : resolvedVerse[index - 4];
+        const content = `<div class="score-position">${opening ? 'Sound: ECG · notes on beats 1 and 3' : 'Voice: woman singer'}</div>${index === 0 ? '<span class="repeat-open">×8 {</span>' : ''}${scoreEvents(events)}${index === 3 ? '<span class="repeat-close">}</span>' : ''}`;
+        const percussion = opening
+          ? percussionRow('Foot drum', footOpening) + (index < 2 ? percussionRow('Heartbeat', heartbeatOpening[index]) : '')
+          : percussionRow('Andalusian percussion', andalusian[(index - 4) % andalusian.length]);
+        return `<section class="score-measure" aria-label="Measure ${index + 1}"><h3>Measure ${index + 1}</h3>${content}${percussion}</section>`;
       }).join('')}
     </div>
-    <p class="percussion-score"><strong>Percussion · Ta Ta Ta Ta TumTa Tatumtum tah</strong> Four ECG beeps over measures 1–2. Foot drum on every second beat in the first four measures; the Andalusian pattern continues throughout the supplied lyrics. <code>F s z s F F s z, F s z2 s s F</code><br>F = foot drum (one beat), s = stick (one beat), z = silence (one beat), z2 = silence (two beats).</p>
+    <p class="percussion-score"><strong>Percussion</strong> Opening heartbeat: <code>s:1 T:2 z:1 | z:4</code> (tha thum). The Andalusian pattern continues through the supplied lyrics: <code>F s z s | F F s z | F s z2 | s s F z</code>.<br>F = foot drum (one beat), s = stick (one beat), z = silence (one beat), z2 = silence (two beats).</p>
     <details class="source-fragment"><summary>Earlier source chorus · repeat three times</summary>
       <p class="notation-disclaimer">Source fragment; its position relative to the verse above is unspecified.</p>
       <div class="notation-measures" aria-label="Earlier source chorus measures">
@@ -386,6 +434,7 @@ function notationBoard() {
             <div class="${index >= 2 ? 'repeated-chorus' : ''}">${scoreEvents(sourceChorus[index % 2])}</div>
             ${index >= 2 ? `<span class="collapsed-chorus" hidden>Repeat chorus ${index % 2 + 1}</span>` : ''}
             ${index === 5 ? '<span class="repeat-close">}</span>' : ''}
+            <div class="percussion-row"><div class="percussion-label">Andalusian percussion</div><div class="score-position">Pattern position not specified</div></div>
           </section>`;
         }).join('')}
       </div>

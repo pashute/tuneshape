@@ -144,17 +144,21 @@ controls move.
   than surrounding note text. Supplied notation remains intact without
   invented timing.
 - **Two To Do preview:** Klezmer (5th), key E, G♯/A♭, current chord Em and
-  progression Em, Em, F, Em. Four ECG beeps span the first two measures,
-  followed by the supplied sung verse. The first four measures have foot drum
-  on every second beat. The Andalusian pattern continues throughout the
-  supplied lyrics: `F s z s F F s z, F s z2 s s F`. `F` is foot drum for one
-  beat, `s` drumstick for one beat, `z` one beat of silence and `z2` two
-  beats of silence. The pattern sounds like `Ta Ta Ta Ta TumTa Tatumtum tah`.
-  The preview's two beeps per opening measure are illustrative; unspecified
-  pitch and timing remain unspecified.
+  progression Em, Em, F, Em. The first four measures contain eight ECG
+  `2.2:2 z:2` pairs, two per measure, with notes on beats 1 and 3 and BEEP
+  as the lyric. The supplied sung verse follows.
+- **Percussion:** Each measure has a percussion row showing the sound, beat,
+  duration, pauses and percussion syllables. In the opening, the heartbeat
+  is `s:1 T:2 z:1 | z:4` with `tha thum`, and a foot drum sounds on beats 2
+  and 4 of each of the first four measures. The Andalusian pattern continues
+  through the supplied lyrics:
+  `F s z s | F F s z | F s z2 | s s F z`, with syllables
+  `ti tah - tah | ta ta tum - | ta tah - - | ti ti tah -`.
+  `F` is foot drum for one beat, `s` drumstick for one beat, `z` one beat
+  of silence and `z2` two beats of silence.
 - **Two To Do verse:** Relative jumps expand to octave.hour notes. Durations
   omitted in the supplied text are one beat; the hyphen before `(-1) ting`
-  continues the lyric. After the two-measure ECG opening, the eight sung
+  continues the lyric. After the four-measure ECG opening, the eight sung
   measures are:
 
   | Measure | Notes with duration and lyric |

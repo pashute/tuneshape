@@ -212,6 +212,11 @@ input[type=checkbox], input[type=radio] { accent-color: #a28cff; }
 .score-table td { vertical-align: middle; }
 .score-lyrics { color: #e6e2ef; font-size: 11px; line-height: 1.6; }
 .score-position { margin-top: 5px; color: #a69bc8; font-size: 9px; font-style: italic; }
+.percussion-row { margin-top: 12px; padding-top: 8px; border-top: 1px solid #625b75; }
+.percussion-label { margin-bottom: 5px; color: #c9bcff; font-size: 10px; font-weight: 700; }
+.percussion-events { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
+.percussion-event { display: grid; gap: 2px; min-width: 0; color: #c7c3d4; text-align: center; font-size: 9px; }
+.percussion-event strong { color: #e4e0ef; font-size: 10px; }
 .score-events { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 8px; min-height: 36px; }
 .score-events .score-position { margin-top: 0; }
 .score-event { display: inline-flex; align-items: baseline; gap: 1px; white-space: nowrap; }
