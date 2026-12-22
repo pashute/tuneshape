@@ -45,7 +45,7 @@ controls move.
 - **Scale and chords:** Scale and Key sit at upper left in Notes and Tune;
   Chord mode and editable Chord progression sit at upper right. They share one
   line where space allows and wrap on smaller screens. Scale options: Chromatic,
-  Major, Minor, Klezmer, Romanian and Moroccan. Key offers all twelve
+  Major, Minor, Klezmer (5th), Romanian and Moroccan. Key offers all twelve
   chromatic keys, including enharmonic names. Chord mode offers Single finger,
   Auto, 3 finger and Off. Progression starts empty; detection may suggest one
   but never silently replaces edited content.
@@ -102,26 +102,71 @@ controls move.
 - **Board:** Title `Write the music.` The full-width notation board contains
   song metadata, notation controls and measure tables, without a shape-view
   sidebar.
-- **Controls:** Measures per phrase and per row, original and syllabic lyric
-  visibility, duration denominator, BPM, absolute/relative pitch and anchor.
-  Four measures per row is the default.
-- **Measures:** Each measure shows positions and notes/durations, with lyrics
-  aligned to their events. A grid or table aligns columns without tab
+- **Controls:** Measures per phrase, original and syllabic lyric visibility,
+  duration denominator, BPM, absolute/relative pitch and anchor. The display
+  options at the top default to Duration, octave.hour and explicit repeat
+  checked; letter and solfege unchecked.
+- **Measures:** Each row has exactly four measures; the final row has empty
+  placeholders when necessary. Each measure shows its own notes/durations
+  with its lyrics underneath, aligned to their events. A grid or table aligns
+  columns without tab
   characters; horizontal scrolling stays within the notation area. Editable
   fields, validation errors and current selection are clearly labeled.
+- **Repeats:** With explicit repeat checked, every repeated measure shows its
+  notes and lyrics again. With it unchecked, repeated measures may refer to
+  the original passage. The repeat count and braces mark the first and last
+  measures of the passage. For example, the source
+  `x2{ 2.2:2 1.12:2, 1.10:4 } x2 {(+3)2.5:2 (-2)2.3:2 (0)2.3:1 (-1)2.3:3}`
+  represents `three blind mice` twice, then `see how they run` twice. The
+  four-measure score line writes out each pass:
+
+  | Measure 1 | Measure 2 | Measure 3 | Measure 4 |
+  | --- | --- | --- | --- |
+  | `1 and · 2 and` | `1 and · 2 and` | `1 and · 2 and` | `1 and · 2 and` |
+  | `three blind mice` | `three blind mice` | `see how they run` | `see how they run` |
+  | `x2{ 2.2:2 1.12:2, 1.10:4` | `2.2:2 1.12:2, 1.10:4 }` | `x2{ (+3)2.5:2 (-2)2.3:2 (0)2.3:1 (-1)2.3:3` | `(+3)2.5:2 (-2)2.3:2 (0)2.3:1 (-1)2.3:3 }` |
+- **Octave numbering:** An octave sequence starts at the scale's key. The
+  Two To Do verse starts at `1.2`, which is not the lowest D on the current
+  keyboard. Its E anchor is hour 2: adding 12 to `1.2` gives `2.2`, and
+  subtracting 2 from `2.2` gives `1.12`. Notes outside the keyboard may use
+  octave zero, such as `0.12`.
 - **Notation syntax:** Syntax appears alongside the controls: absolute
   `octave.hour:duration`, relative `+/-semitones:duration`, rest `z:duration`,
   optional `(span: n)` for additional measures, `(beat: 2.5/8)` for a position,
   and parenthesized prefix/suffix instructions such as
   `(cresc, pp, ff, pizz)`.
 - **Song display:** Two To Do is the preview. Its header contains title,
-  credit, time signature, note unit, measures per line, basic tune and chord
-  progression. Lyrics and measure/position markers appear in parentheses,
-  above or below the corresponding measure. Repeat boundaries use `{` at the
+  credit, time signature, note unit, scale, key, basic tune and chord
+  progression. Measure/position markers are parenthesized where needed.
+  Lyrics appear under their own measure's notes. Repeat boundaries use `{` at the
   first measure and `}` at the final note or measure. No `Start` column is
   present. The note's hour number is prominent; relative jumps are smaller
   than surrounding note text. Supplied notation remains intact without
   invented timing.
+- **Two To Do preview:** Klezmer (5th), key E, G♯/A♭, current chord Em and
+  progression Em, Em, F, Em. Four ECG beeps span the first two measures,
+  followed by the supplied sung verse. The first four measures have foot drum
+  on every second beat. The Andalusian pattern continues throughout the
+  supplied lyrics: `F s z s F F s z, F s z2 s s F`. `F` is foot drum for one
+  beat, `s` drumstick for one beat, `z` one beat of silence and `z2` two
+  beats of silence. The pattern sounds like `Ta Ta Ta Ta TumTa Tatumtum tah`.
+  The preview's two beeps per opening measure are illustrative; unspecified
+  pitch and timing remain unspecified.
+- **Two To Do verse:** Relative jumps expand to octave.hour notes. Durations
+  omitted in the supplied text are one beat; the hyphen before `(-1) ting`
+  continues the lyric. After the two-measure ECG opening, the eight sung
+  measures are:
+
+  | Measure | Notes with duration and lyric |
+  | --- | --- |
+  | 1 | `1.2:1 I` · `2.2:1 am` · `1.12:1 here` · `1.11:1 for` |
+  | 2 | `1.9:4 you` |
+  | 3 | `1.9:1 you` · `2.9:1 are` · `2.7:1 here` · `2.6:1 for` |
+  | 4 | `2.4:4 me` |
+  | 5 | `2.4:1 so` · `1.9:1 why` · `2.9:1 do` · `2.7:1 we` |
+  | 6 | `2.6:1 con_` · `2.4:1 tin_` · `2.2:1 ue` · `1.12:1 figh` |
+  | 7 | `1.11:1 ting` · `1.11:1 and` · `1.11:1 ca-` · `1.1:1 nnot` |
+  | 8 | `1.9:1 ag` · `1.11:1 ree` |
 - **Song operations:** The app displays and edits songs, chooses pitch and
   lyric display modes, and loads and saves notation. Playback and recording
   share the header transport.
@@ -180,10 +225,11 @@ browser-tab rhythm example.
 
 - **Header:** `v1.0.1`, `00:00 / 00:16`, `Measure: 27:2/4`; status:
   `No file loaded`. Preview metronome is off, Finger snap, 75%.
-- **Notes and Tune:** Minor, D, Single finger; example progression `G, C, D,
-  Am`. Notes shape highlights Am (`A · C · E`), with D at hour 12.
-- **Rhythm:** Four measures of 16 subdivisions, 96 BPM; blue Kick hits 1, 5,
-  9 in each measure; red Snare hits 3, 4, 5 / 3, 4, 5 / 4 / 3, 5. The two
+- **Notes and Tune:** Klezmer (5th), E, Single finger; example progression
+  `Em, Em, F, Em`. Notes shape highlights Em (`E · G · B`), with D at hour 12
+  and G♯/A♭ as the named accidental.
+- **Rhythm:** Four measures of 16 subdivisions, 96 BPM; blue Kick hits 5 and
+  13 in each measure, on every second beat; red Snare starts silent. The two
   slots support None, Kick, Snare, open/closed hi-hat, low/high tom,
   crash/ride cymbal, rimshot and hand clap. Valid changes can be retained in
   `sessionStorage` for the current browser tab.
@@ -193,8 +239,11 @@ browser-tab rhythm example.
 - **Tunotes:** Two To Do metadata and source notation from
   [`song.yaml`](song.yaml). Controls default to 16 measures per phrase, four
   per row, Original and Syllabic lyrics unchecked, duration `1/16`, 96 BPM,
-  Absolute pitch and D3 anchor at twelve o'clock. The source score remains
-  unchanged, without invented timing.
+  Absolute pitch and D anchor at twelve o'clock. The original source fragments
+  remain in the song file without invented timing. The preview shows the added
+  verse and the original repeated chorus; verse jumps expand to octave.hour.
+  Letter and solfege labels are available for resolved notes; relative-only
+  notes in the earlier source fragment are not converted.
 - **Settings and chat:** The Settings preview shows the groups and controls
   above. The chat preview shows its capability button and an honest unavailable
   state on submission.

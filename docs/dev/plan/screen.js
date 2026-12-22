@@ -29,7 +29,7 @@ const notes = [
   ['F♯', 'Fi', false], ['G', 'Sol', true], ['G♯', 'Si', false], ['A', 'La', true],
   ['A♯', 'Li', false], ['B', 'Ti', true], ['C', 'Do', true], ['C♯', 'Di', false]
 ];
-const chord = new Set(['A', 'C', 'E']);
+const chord = new Set(['E', 'G', 'B']);
 const center = 310;
 const point = (radius, position) => {
   const angle = (position * 30 - 90) * Math.PI / 180;
@@ -38,8 +38,8 @@ const point = (radius, position) => {
 const points = positions => positions.map(([r, p]) => point(r, p).map(n => n.toFixed(1)).join(',')).join(' ');
 const polygon = radius => points(Array.from({ length: 12 }, (_, i) => [radius, i - .5]));
 const drumPattern = {
-  kick: [[1, 5, 9], [1, 5, 9], [1, 5, 9], [1, 5, 9]],
-  snare: [[3, 4, 5], [3, 4, 5], [4], [3, 5]]
+  kick: [[5, 13], [5, 13], [5, 13], [5, 13]],
+  snare: [[], [], [], []]
 };
 const drumTypes = ['None', 'Kick · bass drum', 'Snare', 'Hi-hat · open', 'Hi-hat · closed', 'Tom · low', 'Tom · high', 'Cymbal · crash', 'Cymbal · ride', 'Rimshot', 'Hand clap'];
 let drumNames = ['Kick · bass drum', 'Snare'];
@@ -132,7 +132,7 @@ function measureRhythmShape(measure) {
 
 function shape() {
   const whitePositions = notes.map((note, i) => note[2] ? [284, i] : null).filter(Boolean);
-  const chordPositions = [2, 7, 10].map(i => [177, i]);
+  const chordPositions = [2, 5, 9].map(i => [177, i]);
   const keys = notes.map(([letter, solfege, white], i) => {
     const renderKey = (lower = false) => {
     const [x, y] = point(lower ? 153 : 218, i);
@@ -145,16 +145,16 @@ function shape() {
     const inner = lower ? 123 : 184;
     const outer = lower ? 181 : 250;
     const wedge = points([[inner, i - .5], [outer, i - .5], [outer, i + .5], [inner, i + .5]]);
-    return `<g class="note-key ${white ? '' : 'key-sharp'} ${lower ? 'lower-key' : ''}" role="button" tabindex="0" aria-label="${letter}, ${solfege}, ${lower ? 'lower octave' : 'upper octave'}${i === 0 ? ', scale anchor at 12 o’clock' : ''}" data-note="${label}" data-octave="${lower ? 'lower' : 'upper'}">
+    return `<g class="note-key ${white ? '' : 'key-sharp'} ${lower ? 'lower-key' : ''}" role="button" tabindex="0" aria-label="${letter}, ${solfege}, ${lower ? 'lower octave' : 'upper octave'}${i === 0 ? ', clock anchor at 12 o’clock' : ''}${i === 2 ? ', scale anchor' : ''}" data-note="${label}" data-octave="${lower ? 'lower' : 'upper'}">
       <polygon class="key-shape" points="${wedge}" fill="${fill}" stroke="${stroke}" stroke-width="1"/>
       <text class="key-letter" x="${x}" y="${y - 2}" text-anchor="middle" dominant-baseline="middle">${label}</text>
       <text class="key-do" x="${x}" y="${y + 15}" text-anchor="middle">${lower ? 'lower' : secondary}</text>
-      ${lower ? '' : `<text class="hour" x="${hx}" y="${hy + 3}" text-anchor="middle">${i === 0 ? '⚓ 12' : i}</text>`}
+      ${lower ? '' : `<text class="hour" x="${hx}" y="${hy + 3}" text-anchor="middle">${i === 0 ? '12' : i === 2 ? '⚓ 2' : i}</text>`}
     </g>`;
     };
     return renderKey() + renderKey(true);
   }).join('');
-  return `<svg class="shape-svg" viewBox="0 0 620 620" role="group" aria-label="Chromatic dodecagon, D anchored at twelve o’clock">
+  return `<svg class="shape-svg" viewBox="0 0 620 620" role="group" aria-label="Chromatic dodecagon, D at twelve o’clock and E scale anchor">
     <defs>
       <radialGradient id="glow"><stop stop-color="#6553a0" stop-opacity=".17"/><stop offset="1" stop-color="#6553a0" stop-opacity="0"/></radialGradient>
       <filter id="blur"><feGaussianBlur stdDeviation="3"/></filter>
@@ -168,8 +168,8 @@ function shape() {
       ${chordPositions.map(([r, p]) => { const [x, y] = point(r, p); return `<circle cx="${x}" cy="${y}" r="7" fill="#81aaff" opacity=".35" filter="url(#blur)"/><circle cx="${x}" cy="${y}" r="3.5" fill="#a0bdff"/>`; }).join('')}</g>
     <rect x="231" y="267" width="158" height="86" rx="12" fill="#1e1f2c" stroke="#454252"/>
     <text x="310" y="290" text-anchor="middle" fill="#9291a4" font-size="9" font-weight="700" letter-spacing="1.5">PLAYED NOTES</text>
-    <text id="shape-main" x="310" y="318" text-anchor="middle" fill="#a9c3ff" font-size="22" font-weight="700">Am</text>
-    <text id="shape-detail" x="310" y="338" text-anchor="middle" fill="#a09faf" font-size="10">A  ·  C  ·  E</text>
+    <text id="shape-main" x="310" y="318" text-anchor="middle" fill="#a9c3ff" font-size="22" font-weight="700">Em</text>
+    <text id="shape-detail" x="310" y="338" text-anchor="middle" fill="#a09faf" font-size="10">E  ·  G  ·  B</text>
   </svg>`;
 }
 
@@ -199,12 +199,12 @@ function notesSidebar() {
 function musicControls() {
   return `<div class="board-header music-controls">
     <div class="selectors">
-      <label class="control"><span class="selector-label">Scale</span><select><option>Chromatic</option><option>Major</option><option selected>Minor</option><option>Klezmer</option><option>Romanian</option><option>Moroccan</option></select></label>
-      <label class="control"><span class="selector-label">Key</span><select>${['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B'].map(key => `<option ${key === 'D' ? 'selected' : ''}>${key}</option>`).join('')}</select></label>
+      <label class="control"><span class="selector-label">Scale</span><select><option>Chromatic</option><option>Major</option><option>Minor</option><option selected>Klezmer (5th)</option><option>Romanian</option><option>Moroccan</option></select></label>
+      <label class="control"><span class="selector-label">Key</span><select>${['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B'].map(key => `<option ${key === 'E' ? 'selected' : ''}>${key}</option>`).join('')}</select></label>
     </div>
     <div class="notes-controls">
       <label class="control"><span class="selector-label">Chord</span><select id="chord-mode"><option>Single finger</option><option>Auto</option><option>3 finger</option><option>Off</option></select></label>
-      <label class="control"><span class="selector-label">Chord progression</span><input class="progression" value="G, C, D, Am"></label>
+      <label class="control"><span class="selector-label">Chord progression</span><input class="progression" value="Em, Em, F, Em"></label>
     </div>
   </div>`;
 }
@@ -216,7 +216,7 @@ const melodyMeasures = [
   [['B', 1, 4], ['D', 5, 4], ['D', 9, 8]]
 ];
 const endingMeasure = [['F', 1, 3], ['D', 4, 2], ['D', 6, 2], ['E', 8, 1], ['E', 9, 1], ['E', 10, 1], ['z', 11, 2], ['D', 13, 4]];
-const measureChords = [['G'], ['C'], ['D'], ['Am']];
+const measureChords = [['Em'], ['Em'], ['F'], ['Em']];
 const exampleLyrics = [
   'I watch her playing chess all day',
   'She moves her pieces, calm and sure',
@@ -226,7 +226,7 @@ const exampleLyrics = [
 const phraseMeasures = phrase => melodyMeasures.map((measure, index) =>
   phrase === 3 && index === 3 ? endingMeasure : measure
 );
-const chordNotes = { G: ['G', 'B', 'D'], C: ['C', 'E', 'G'], D: ['D', 'F♯', 'A'], Am: ['A', 'C', 'E'] };
+const chordNotes = { Em: ['E', 'G', 'B'], F: ['F', 'A', 'C'] };
 const notePoint = (index, radius = 37) => {
   const angle = (index * 30 - 90) * Math.PI / 180;
   return [50 + radius * Math.cos(angle), 50 + radius * Math.sin(angle)];
@@ -304,50 +304,93 @@ function tuneBoard() {
   </div>`;
 }
 
+const previewVerse = [
+  [['1.2', '1', 'I'], ['(+12)', '1', 'am'], ['(-2)', '1', 'here'], ['(-1)', '1', 'for']],
+  [['(-2)', '4', 'you']],
+  [['0', '1', 'you'], ['(+12)', '1', 'are'], ['(-2)', '1', 'here'], ['(-1)', '1', 'for']],
+  [['(-2)', '4', 'me']],
+  [['(0)', '1', 'so'], ['(-7)', '1', 'why'], ['(+12)', '1', 'do'], ['(-2)', '1', 'we']],
+  [['(-1)', '1', 'con_'], ['(-2)', '1', 'tin_'], ['(-2)', '1', 'ue'], ['(-2)', '1', 'figh']],
+  [['-(-1)', '1', 'ting'], ['(0)', '1', 'and'], ['(0)', '1', 'ca-'], ['(+2)', '1', 'nnot']],
+  [['(-4)', '1', 'ag'], ['(+2)', '1', 'ree']]
+];
+function resolvePreviewVerse(verse) {
+  let position = 12;
+  return verse.map((measure, measureIndex) => measure.map(([pitch, duration, lyric], eventIndex) => {
+    if (measureIndex !== 0 || eventIndex !== 0) {
+      const jump = pitch === '-(-1)' ? '(-1)' : pitch;
+      const match = jump.match(/^\(?([+-]?\d+)\)?$/);
+      if (!match) throw new Error(`Invalid preview pitch: ${pitch}`);
+      position += Number(match[1]);
+    }
+    const octave = Math.floor(position / 12);
+    const hour = ((position % 12 + 12) % 12 + 1) % 12 + 1;
+    return [pitch, duration, lyric, `${octave}.${hour}`];
+  }));
+}
+const resolvedVerse = resolvePreviewVerse(previewVerse);
+const sourceChorus = [
+  [['1.2', '2', 'toot!'], ['z', '2', '–'], ['(+12) 2.2', '2', 'toot!'], ['z', '2', '–']],
+  [['(-2) 1.12', '3', 'too'], ['z', '1', '–'], ['(+2,0) 2.2', '1', 'toodoot'], ['2.2', '3', '']]
+];
+const scoreEvents = events => `<div class="verse-events">${events.map(([pitch, duration, lyric, resolved]) => {
+  const absolute = (resolved || pitch).match(/^(\([^)]*\)\s*)?(\d+)\.(-?\d+)$/);
+  const note = absolute ? notes[((Number(absolute[3]) % 12) + 12) % 12] : null;
+  const pitchMarkup = absolute
+    ? `${absolute[1] ? `<span class="score-relative">${absolute[1]}</span>` : ''}<span class="absolute-pitch"><small>${absolute[2]}.</small><strong>${absolute[3]}</strong></span><span class="letter-name" hidden>${note[0]}</span><span class="solfege-name" hidden>${note[1]}</span>${resolved && pitch !== resolved ? `<span class="score-relative">${pitch}</span>` : ''}`
+    : `<span class="score-relative">${pitch}</span>`;
+  return `<div class="verse-event"><div class="verse-pitch">${pitchMarkup}<span class="note-duration">:${duration}</span></div><div class="score-lyrics">${lyric}</div></div>`;
+}).join('')}</div>`;
+
 function notationBoard() {
   return `<div class="notation-board">
     <header class="song-header">
       <div><span class="micro">TUNESHAPE SONG · TUNOTES</span><h2>Two To Do</h2><p>Words and tune by Moussa Yashir aka Pashute</p></div>
-      <dl class="song-metadata"><div><dt>Signature</dt><dd>4/4</dd></div><div><dt>Note unit</dt><dd>1/16</dd></div><div><dt>Measures per line</dt><dd>4</dd></div><div><dt>Chords</dt><dd>Em · Em · F · Em</dd></div></dl>
+      <dl class="song-metadata"><div><dt>Signature</dt><dd>4/4</dd></div><div><dt>Note unit</dt><dd>1/16</dd></div><div><dt>Scale</dt><dd>Klezmer (5th) · E · G♯ / A♭</dd></div><div><dt>Chords</dt><dd>Em · Em · F · Em</dd></div></dl>
       <p class="basic-tune"><strong>Basic tune</strong> mi (octave up) mi, (down) re, (up) mi-mi; (octave down) mi mi (up) fa, (down and up) re-mi</p>
     </header>
+    <fieldset class="notation-display"><legend>Display</legend>
+      <label><input id="show-duration" type="checkbox" checked> Duration</label>
+      <label><input id="show-octave-hour" type="checkbox" checked> octave.hour</label>
+      <label><input id="show-letter" type="checkbox"> letter</label>
+      <label><input id="show-solfege" type="checkbox"> solfege</label>
+      <label><input id="show-explicit-repeat" type="checkbox" checked> explicit repeat</label>
+    </fieldset>
     <div class="notation-options">
       <label>Measures per phrase <input id="phrase-measures" type="number" min="1" max="64" value="16"></label>
-      <label>Measures per row <input id="measures-per-row" type="number" min="1" max="8" value="4"></label>
+      <label>Measures per row <input id="measures-per-row" type="number" value="4" readonly></label>
       <fieldset><legend>Lyrics</legend><label><input type="checkbox"> Original</label><label><input type="checkbox"> Syllabic</label></fieldset>
       <label>Duration 1 / <input id="notation-duration" type="number" min="1" value="16"></label>
       <label>BPM <input id="notation-bpm" type="number" min="1" value="96"></label>
       <fieldset><legend>Pitch</legend><label><input type="radio" name="notation-mode" value="absolute" checked> Absolute</label><label><input type="radio" name="notation-mode" value="relative"> Relative</label></fieldset>
     </div>
-    <div class="notation-help"><strong>Anchor: D3 · 12 o’clock</strong><span>Absolute: <code>octave.hour:duration</code> · Relative: <code>+/-semitones:duration</code> · Rest: <code>z:duration</code></span><span>Across measures: <code>(span: n)</code> · Position: <code>(beat: 2.5/8)</code> = 5/16 · Prefix/suffix instructions: <code>(cresc, pp, ff, pizz)</code></span></div>
+    <div class="notation-help"><strong>Clock anchor: D · 12 o’clock</strong><span>Absolute: <code>octave.hour:duration</code> · Relative: <code>+/-semitones:duration</code> · Rest: <code>z:duration</code></span><span>Across measures: <code>(span: n)</code> · Position: <code>(beat: 2.5/8)</code> = 5/16 · Prefix/suffix instructions: <code>(cresc, pp, ff, pizz)</code></span></div>
+    <p class="notation-label">FOUR ECG BEEPS ACROSS MEASURES 1–2 · THEN THE SINGER</p>
     <div id="notation-measures" class="notation-measures" aria-label="Two To Do score measures">
-      <table class="notation-table score-table">
-        <caption>Opening sounds · ECG beeps · faint echo · repeat four times</caption>
-        <thead><tr><th scope="col">Measure 1</th><th scope="col">Measure 2</th><th scope="col">Measure 3</th><th scope="col">Measure 4</th></tr></thead>
-        <tbody>
-          <tr><td colspan="4"><div class="score-lyrics">beep · – · beep · – · beep · – · beep</div><div class="score-position">(M1–M4)</div></td></tr>
-          <tr><td colspan="4"><div class="score-events"><span class="repeat-open">×4 {</span><span class="score-event"><small>2.</small><strong>2</strong><small>:2</small></span><span class="score-event score-rest">z:2</span><span class="repeat-close">}</span></div></td></tr>
-        </tbody>
-      </table>
-      <table class="notation-table score-table">
-        <caption>Opening chorus · lines 1–3 · faint echo · repeat three times</caption>
-        <thead><tr><th scope="col">Measure 3</th><th scope="col">Measure 4</th></tr></thead>
-        <tbody>
-          <tr><td colspan="2"><div class="score-lyrics">toot! · – · toot! · – · too · – · toodoot</div><div class="score-position">(M3)</div></td></tr>
-          <tr><td colspan="2"><div class="score-events"><span class="repeat-open">×3 {</span><span class="score-event"><small>1.</small><strong>2</strong><small>:2</small></span><span class="score-event score-rest">z:2</span><span class="score-event score-relative">(+12)</span><span class="score-event"><small>2.</small><strong>2</strong><small>:2</small></span><span class="score-event score-rest">z:2</span><span class="score-position">(M4)</span><span class="score-event score-relative">(-2)</span><span class="score-event"><small>1.</small><strong>12</strong><small>:3</small></span><span class="score-event score-rest">z:1</span><span class="score-event score-relative">(+2,0)</span><span class="score-event"><small>2.</small><strong>2</strong><small>:1</small></span><span class="score-event"><small>2.</small><strong>2</strong><small>:3</small></span><span class="repeat-close">}</span></div></td></tr>
-        </tbody>
-      </table>
-      <table class="notation-table score-table">
-        <caption>Punchline</caption>
-        <thead><tr><th scope="col">Measure 9</th></tr></thead>
-        <tbody>
-          <tr><td><div class="score-lyrics">it · takes · two · to · do</div><div class="score-position">(M9)</div></td></tr>
-          <tr><td><div class="score-events"><span class="score-event"><small>1.</small><strong>2</strong><small>:1</small></span><span class="score-event"><small>1.</small><strong>2</strong><small>:1</small></span><span class="score-event score-relative">(+1)</span><span class="score-event"><small>1.</small><strong>3</strong><small>:2</small></span><span class="score-event score-relative">(-3)</span><span class="score-event"><small>0.</small><strong>12</strong><small>:2</small></span><span class="score-event score-relative">(+2)</span><span class="score-event"><small>1.</small><strong>2</strong><small>:4</small></span></div></td></tr>
-        </tbody>
-      </table>
+      ${Array.from({ length: 12 }, (_, index) => {
+        const events = resolvedVerse[index - 2];
+        const content = events
+          ? scoreEvents(events)
+          : index < 2 ? '<div class="verse-events"><div class="verse-event"><div class="verse-pitch">ECG</div><div class="score-lyrics">beep</div></div><div class="verse-event"><div class="verse-pitch">ECG</div><div class="score-lyrics">beep</div></div></div><div class="score-position">Illustrative placement</div>' : '<div class="ecg-measure">Not supplied</div>';
+        return `<section class="score-measure" aria-label="Measure ${index + 1}"><h3>Measure ${index + 1}</h3>${content}</section>`;
+      }).join('')}
     </div>
-    <p class="percussion-score"><strong>Percussion · Heart beat pounding</strong> Tudum Tudum + Ta Takatah, Tata taTaka Tam · <code>4x {foot:3 stick:1} + {foot:2 snare: 1, 1, foot:4. stick: 1,2,1 snare: 2,2 foot:4}</code></p>
-    <p class="notation-disclaimer">Source notation from <a href="song.yaml">song.yaml</a>. Playback, recording and notation conversion are unavailable in this preview; unspecified timing is not inferred.</p>
+    <p class="percussion-score"><strong>Percussion · Ta Ta Ta Ta TumTa Tatumtum tah</strong> Four ECG beeps over measures 1–2. Foot drum on every second beat in the first four measures; the Andalusian pattern continues throughout the supplied lyrics. <code>F s z s F F s z, F s z2 s s F</code><br>F = foot drum (one beat), s = stick (one beat), z = silence (one beat), z2 = silence (two beats).</p>
+    <details class="source-fragment"><summary>Earlier source chorus · repeat three times</summary>
+      <p class="notation-disclaimer">Source fragment; its position relative to the verse above is unspecified.</p>
+      <div class="notation-measures" aria-label="Earlier source chorus measures">
+        ${Array.from({ length: 8 }, (_, index) => {
+          if (index >= 6) return `<section class="score-measure" aria-label="Unspecified measure"><h3>Not supplied</h3></section>`;
+          return `<section class="score-measure" aria-label="Chorus measure ${index + 1}"><h3>Chorus ${index + 1}</h3>
+            ${index === 0 ? '<span class="repeat-open">×3 {</span>' : ''}
+            <div class="${index >= 2 ? 'repeated-chorus' : ''}">${scoreEvents(sourceChorus[index % 2])}</div>
+            ${index >= 2 ? `<span class="collapsed-chorus" hidden>Repeat chorus ${index % 2 + 1}</span>` : ''}
+            ${index === 5 ? '<span class="repeat-close">}</span>' : ''}
+          </section>`;
+        }).join('')}
+      </div>
+    </details>
+    <p class="notation-disclaimer">Source notation, including the earlier punchline, remains in <a href="song.yaml">song.yaml</a>. Verse jumps are expanded using E at hour 2 as the octave boundary; the small annotations retain the supplied jumps. The hyphen before <code>(-1) ting</code> continues the lyric. Relative-only notes in the earlier source fragment are not converted.</p>
   </div>`;
 }
 
@@ -367,12 +410,12 @@ function sideContent() {
         <button class="apply-rhythm" type="submit">Update rhythm</button>
       </form><p class="pattern-hint">Preview settings last for this browser tab; no audio or MIDI.</p></section>`;
   }
-  if (view === 'tune') return `<section class="card"><div class="card-title"><h2>In this tune</h2><span class="badge">D MINOR</span></div>
-    <span class="micro">CHORD PROGRESSION</span><div class="tune-list">${['G', 'C', 'D', 'Am'].map((name, i) => `<div class="tune-item"><span>0${i + 1}</span><span>${name}</span></div>`).join('')}</div>
+  if (view === 'tune') return `<section class="card"><div class="card-title"><h2>In this tune</h2><span class="badge">E · KLEZMER (5TH)</span></div>
+    <span class="micro">CHORD PROGRESSION</span><div class="tune-list">${['Em', 'Em', 'F', 'Em'].map((name, i) => `<div class="tune-item"><span>0${i + 1}</span><span>${name}</span></div>`).join('')}</div>
     <div class="divider"></div><div class="detail-row"><span>Time signature</span><strong>4 / 4</strong></div><div class="detail-row"><span>Tempo</span><strong>96 BPM</strong></div></section>`;
   return `<section class="card"><div class="card-title"><h2>Chord details</h2><span class="badge">MINOR</span></div>
-    <div class="chord-name">Am <span>A minor</span></div><div class="note-pills"><span>A</span><span>C</span><span>E</span></div>
-    <div class="divider"></div><div class="detail-row"><span>Root note</span><strong>A</strong></div><div class="detail-row"><span>Chord quality</span><strong>Minor triad</strong></div><div class="detail-row"><span>Scale context</span><strong>D minor</strong></div></section>`;
+    <div class="chord-name">Em <span>E minor</span></div><div class="note-pills"><span>E</span><span>G</span><span>B</span></div>
+    <div class="divider"></div><div class="detail-row"><span>Root note</span><strong>E</strong></div><div class="detail-row"><span>Chord quality</span><strong>Minor triad</strong></div><div class="detail-row"><span>Scale context</span><strong>E · Klezmer (5th)</strong></div></section>`;
 }
 
 const current = views[view];
@@ -402,7 +445,7 @@ document.getElementById('app').innerHTML = `<div class="app-shell">
       <div><span class="selector-label">Tempo</span><span class="selector-value">96 BPM <span class="chevron">⌄</span></span></div></div>
       <span class="board-hint"><span class="hint-icon">?</span> Four measures · 16 subdivisions each</span></div>` : ''}
       ${view === 'tunotes' ? notationBoard() : view === 'tune' ? tuneBoard() : `<div class="shape-wrap">${view === 'rhythm' ? rhythmShape() : shape()}</div>
-      <div class="board-footer">${view === 'rhythm' ? `<span class="legend"><i class="blue"></i> ${drumNames[0]}</span><span class="legend"><i class="red"></i> ${drumNames[1]}</span>` : '<span class="legend"><i></i> White keys</span><span class="legend"><i class="blue"></i> Am chord</span><span class="legend"><i class="purple"></i> D scale anchor</span>'}</div>`}</section>
+      <div class="board-footer">${view === 'rhythm' ? `<span class="legend"><i class="blue"></i> ${drumNames[0]}</span><span class="legend"><i class="red"></i> ${drumNames[1]}</span>` : '<span class="legend"><i></i> White keys</span><span class="legend"><i class="blue"></i> Em chord</span><span class="legend"><i class="purple"></i> E scale anchor</span>'}</div>`}</section>
       ${view === 'tunotes' ? '' : `<aside class="sidebar">${view === 'notes' ? notesSidebar() : view === 'rhythm' ? sideContent() : `${sideContent()}<section class="card activity"><div class="card-title"><h2>${view === 'tune' ? 'Your session' : 'A little inspiration'}</h2><span class="subtle">✳</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('spark')}</span><span><strong>${view === 'rhythm' ? 'Start with a pulse' : 'See how it all connects'}</strong>${view === 'rhythm' ? 'Every beat has a place.' : 'Music is a shape waiting to happen.'}</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('clock')}</span><span><strong>Take your time</strong>Experiment, listen, and explore.</span></div></section>`}</aside>`}</div>
@@ -550,6 +593,25 @@ if (view === 'tunotes') {
   phraseInput.addEventListener('change', updateNotation);
   rowInput.addEventListener('change', updateNotation);
   document.querySelectorAll('input[name="notation-mode"]').forEach(input => input.addEventListener('change', updateNotation));
+  const displayOptions = () => {
+    document.querySelectorAll('.note-duration').forEach(element => {
+      element.hidden = !document.getElementById('show-duration').checked;
+    });
+    document.querySelectorAll('.absolute-pitch').forEach(element => {
+      element.hidden = !document.getElementById('show-octave-hour').checked;
+    });
+    document.querySelectorAll('.letter-name').forEach(element => {
+      element.hidden = !document.getElementById('show-letter').checked;
+    });
+    document.querySelectorAll('.solfege-name').forEach(element => {
+      element.hidden = !document.getElementById('show-solfege').checked;
+    });
+    const expanded = document.getElementById('show-explicit-repeat').checked;
+    document.querySelectorAll('.repeated-chorus').forEach(element => { element.hidden = !expanded; });
+    document.querySelectorAll('.collapsed-chorus').forEach(element => { element.hidden = expanded; });
+  };
+  document.querySelectorAll('.notation-display input').forEach(input => input.addEventListener('change', displayOptions));
+  displayOptions();
   updateNotation();
 }
 document.querySelectorAll('.note-key').forEach(key => {

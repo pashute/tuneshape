@@ -6,12 +6,43 @@ credits:
 time_signature: "4/4"
 note_unit: "1/16"
 measures_per_line: 4
+scale: "Klezmer (5th)"
+key: E
+accidental: "G# / Ab"
+current_chord: Em
 basic_tune: "mi (octave up) mi, (down) re, (up) mi-mi; (octave down) mi mi (up) fa, (down and up) re-mi"
 chord_progression: [Em, Em, F, Em]
 percussion:
   description: Heart beat pounding
   sound: "Tudum Tudum + Ta Takatah, Tata taTaka Tam"
   score: "4x {foot:3 stick:1} + {foot:2 snare: 1, 1, foot:4. stick: 1,2,1 snare: 2,2 foot:4}"
+  preview_sound: "Ta Ta Ta Ta TumTa Tatumtum tah"
+  opening: "Four ECG beeps over the first two measures. First four measures: foot drum on every second beat."
+  accompaniment: "Andalusian pattern throughout the supplied lyrics"
+  andalusian: "F s z s F F s z, F s z2 s s F"
+  notation: "F: foot drum, one beat; s: drumstick, one beat; z: silence, one beat; z2: silence, two beats"
+preview_verse:
+  description: "Starts on 1.2, not the lowest D on the current keyboard."
+  octave_anchor_hour: 2
+  resolution_note: "The hyphen before (-1) ting continues the lyric; unspecified durations are one beat."
+  measures:
+    - ["1.2:1 I", "(+12):1 am", "(-2):1 here", "(-1):1 for"]
+    - ["(-2):4 you"]
+    - ["0:1 you", "(+12):1 are", "(-2):1 here", "(-1):1 for"]
+    - ["(-2):4 me"]
+    - ["(0):1 so", "(-7):1 why", "(+12):1 do", "(-2):1 we"]
+    - ["(-1):1 con_", "(-2):1 tin_", "(-2):1 ue", "(-2):1 figh"]
+    - ["-(-1):1 ting", "(0):1 and", "(0):1 ca-", "(+2):1 nnot"]
+    - ["(-4):1 ag", "(+2):1 ree"]
+  resolved_measures:
+    - ["1.2:1 I", "2.2:1 am", "1.12:1 here", "1.11:1 for"]
+    - ["1.9:4 you"]
+    - ["1.9:1 you", "2.9:1 are", "2.7:1 here", "2.6:1 for"]
+    - ["2.4:4 me"]
+    - ["2.4:1 so", "1.9:1 why", "2.9:1 do", "2.7:1 we"]
+    - ["2.6:1 con_", "2.4:1 tin_", "2.2:1 ue", "1.12:1 figh"]
+    - ["1.11:1 ting", "1.11:1 and", "1.11:1 ca-", "1.1:1 nnot"]
+    - ["1.9:1 ag", "1.11:1 ree"]
 lines:
   - line: 0
     what: opening sounds
