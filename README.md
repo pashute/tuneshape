@@ -1,30 +1,20 @@
 # TuneShape
 
-Shape your music.
-
-To be continued. Stay tuned!
+Shape your music.  To be continued. Stay tuned!
 
 *Screenshots: rhythm examples, tunes note example, chord example, measure example, animated play example.*
 
-## Version 1.0.1.1
+## Tuneshape fun
 
-TuneShape is a dark-themed, browser-based tune instrument. Its two 12-point rings have piano keys arranged clockwise from 1 to 12 o'clock: A4–G♯5 on the outer ring and A3–G♯4 on the inner ring. Select a key to send a 400 ms MIDI note and show a radiant animation. The status reports errors if MIDI is unavailable.
+TuneShape (v1.0) is a new type of musical keyboard to view edit and play music with. 
 
-Enable **Mock testing mode** in the playback panel to show the tune in the text box instead. Mock mode sends no MIDI and does not trigger the performance animation; live MIDI is the default.
+The 12 piano keys are set clockwise starting with Re (D) at 12 oclock, creating a symetric white and black key layout. (white keys at 10-12-2 and then 3-5-7-9)   A second set of keys is inside for the lower two octave keyboard. 
 
-Key metadata is in `src/keys.yaml`, using JSON syntax (a YAML 1.2 subset) so it can also be loaded directly by the browser without dependencies. Each entry specifies the ring, clock hour, key color, MIDI note number, fixed-do solfège, and letter with octave.
+The clocklike piano keyboard gets its shape from the active keys in the scale. Setting a chromatic key has lines connecting the consecutive notes. The major scale starting at C (do) is equivalent to the minor scale starting at D (re).
 
-### Run
+Rhythm also gets its changing shape from the number of beats set per phrase.
 
-Serve this folder locally, for example with `python3 -m http.server 8000`, and open <http://localhost:8000>. Run `npm test` with Node.js to execute the automated tests; no packages need to be installed.
+The tune interface shows the rhytm shape, with the notes or chords played on the new board. 
 
-MIDI requires a browser that supports Web MIDI, a secure context (HTTPS or localhost), permission when requested, and an available MIDI output. The app uses the first connected output. Windows 10's built-in synthesizer may be available depending on the browser and system configuration; Web MIDI does not guarantee that it is exposed. If no output is available, the monitor reports this instead of claiming sound played.
+A new TuneShape simple text notation is used for saving and re-playing. 
 
-### Planned for later versions
-
-- Rhythm, combined rhythm and tune, and hexagonal song views.
-- Record, play/pause, stop, song naming, load, save, and settings controls.
-- Shape changes for missing notes and beats per measure.
-- Internal lines for five percussion types.
-- BPM display and tapper.
-- Rhythm, tune, chord, measure, and animated playback examples/screenshots.
