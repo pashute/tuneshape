@@ -64,6 +64,8 @@ h1 { margin-top: 8px; font-size: clamp(26px, 3vw, 36px); font-weight: 600; lette
 .lower-key .key-do { font-size: 8px; }
 .key-do { fill: #8d8e9e; font-size: 9px; }
 .hour { fill: #6b6b7b; font-size: 9px; }
+.rhythm-number { fill: #9291a4; font-size: 9px; }
+.rhythm-number.bar-start { fill: #d3cdf1; font-size: 10px; font-weight: 700; }
 .board-footer { display: flex; justify-content: center; align-items: center; gap: 21px; padding: 0 15px 25px; color: #848492; font-size: 11px; }
 .legend { display: inline-flex; gap: 7px; align-items: center; }
 .legend i { width: 8px; height: 8px; border-radius: 50%; background: #cfccd9; }
@@ -117,11 +119,28 @@ h1 { margin-top: 8px; font-size: clamp(26px, 3vw, 36px); font-weight: 600; lette
 .status { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: #858695; font-size: 11px; }
 .status-dot { width: 7px; height: 7px; background: #e1b979; border-radius: 50%; }
 .status b { color: #b8b8c5; font-weight: 600; }
-.rhythm-grid { display: grid; grid-template-columns: 65px repeat(8, 1fr); align-items: center; gap: 8px; margin-top: 16px; }
-.rhythm-grid span { color: #9696a6; font-size: 10px; }
-.beat { height: 19px; background: #292a38; border-radius: 4px; }
-.beat.on { background: #a68eff; box-shadow: 0 0 12px #8065e633; }
-.beat.warm { background: #e9a386; }
+.rhythm-card { min-width: 0; }
+.rhythm-bars, .rhythm-track { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 5px; align-items: center; }
+.rhythm-bars { margin: 13px 0 8px; }
+.rhythm-bars > span:not(:first-child) { grid-column: span 1; color: #777887; font-size: 8px; text-align: center; }
+.rhythm-bars { grid-template-columns: 76px repeat(4, minmax(0, 1fr)); gap: 2px; }
+.rhythm-track { margin-top: 9px; }
+.track-name { min-width: 0; }
+.track-name strong, .track-name small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.track-name strong { color: #d9d7e4; font-size: 10px; }
+.track-name small { margin-top: 2px; color: #777887; font-size: 8px; }
+.rhythm-steps { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; }
+.step { position: relative; min-width: 0; height: 20px; padding: 0; color: #9696a6; background: #292a38; border: 0; border-radius: 3px; }
+.step.bar-start { box-shadow: inset 1px 0 #686477; }
+.step span { position: absolute; inset: 0; display: grid; place-items: center; font-size: 7px; }
+.step.on { background: #a68eff; box-shadow: 0 0 8px #8065e633; }
+.step.warm { background: #e9a386; }
+.step.kick { background: #73a4ff; box-shadow: 0 0 8px #73a4ff33; }
+.step:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+.rhythm-legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; color: #888998; font-size: 9px; }
+.rhythm-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.rhythm-legend i { width: 7px; height: 7px; border-radius: 2px; background: #73a4ff; }
+.rhythm-legend i.warm { background: #e9a386; }
 .tune-list { display: grid; gap: 10px; }
 .tune-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border: 1px solid #30303f; border-radius: 8px; color: #e1dfec; font-size: 11px; }
 .tune-item span:last-child { color: #9990c1; }
