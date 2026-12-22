@@ -25,7 +25,8 @@ requirements. Preserve their existing look, colors and shapes when moving contro
   bottom status line is a live region and normally says `No file loaded`.
 - At 900px and below, move sidebar cards below the board. At 760px and below,
   use a two-row header with navigation on the second row. At 600px and below,
-  compact navigation, hide auxiliary hints and use a single-column sidebar.
+  give header actions their own row, compact navigation, hide auxiliary hints
+  and use a single-column sidebar.
   Controls remain labeled, keyboard accessible and usable without horizontal
   page overflow.
 

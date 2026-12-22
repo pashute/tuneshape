@@ -1,7 +1,7 @@
 const view = document.documentElement.dataset.view;
 const views = {
   rhythm: { title: 'Feel the rhythm.', label: 'Rhythm', file: 'rhythm.screenshot.html', icon: 'drum' },
-  notes: { title: 'Find your sound.', label: 'Notes', file: 'notes.screenshot.html', icon: 'keyboard' },
+  notes: { title: 'Your new instrument.', label: 'Notes', file: 'notes.screenshot.html', icon: 'keyboard' },
   tune: { title: 'Bring it together.', label: 'Tune', file: 'tune.screenshot.html', icon: 'speaker' },
   tunotation: { title: 'Write the music.', label: 'Tunotation', file: 'TunoTation.screenshot.html', icon: 'score' }
 };
@@ -15,6 +15,10 @@ const icons = {
   pause: '<path d="M8 5h3v14H8zM15 5h3v14h-3z"/>',
   record: '<circle cx="12" cy="12" r="6"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="1"/>',
+  rewind: '<path d="M5 5v14M19 5 7 12l12 7z"/>',
+  back: '<path d="M18 5 6 12l12 7z"/>',
+  forward: '<path d="M6 5l12 7-12 7z"/>',
+  end: '<path d="M19 5v14M5 5l12 7-12 7z"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   spark: '<path d="M12 3l1.5 5.5L19 10l-5.5 1.5L12 17l-1.5-5.5L5 10l5.5-1.5L12 3zM18 16l.5 2 2 .5-2 .5-.5 2-.5-2-2-.5 2-.5z"/>',
   clock: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>'
@@ -182,6 +186,9 @@ function notesSidebar() {
     <section class="card preview-card"><div class="card-title"><h2>Tune</h2><a href="tune.screenshot.html">Open view →</a></div>
     <div class="preview-content"><span class="mini-tune">${tunePhraseShape(0, 0)}</span><div><strong>Chess all day</strong><p>Notes and rhythm · Phrase 1</p></div></div></section>
     <section class="card chat"><div class="card-title"><h2>Chat</h2>${icon('spark')}</div>
+    <button type="button" class="capabilities-button" id="chat-capabilities" aria-expanded="false" aria-controls="chat-capabilities-list">See what we can do</button>
+    <p id="chat-capabilities-list" hidden>Ask about music, change settings, or control playback and notes through the app-control API.</p>
+    <div role="log" aria-label="Chat conversation"></div>
     <p>What do you want to do?</p><div class="suggestions">
       <button type="button">Import a song from YouTube.</button>
       <button type="button">Set the instrument sound (guitar riffs from American Pie).</button>
@@ -189,11 +196,16 @@ function notesSidebar() {
     </div><form id="chat-form"><label class="sr-only" for="chat-input">Your message</label><input id="chat-input" placeholder="Ask TuneShape…" autocomplete="off"><button type="submit" aria-label="Send message">↑</button></form></section>`;
 }
 
-function notesControls() {
-  return `<div class="notes-controls">
-    <div class="control"><span class="selector-label">Metronome</span><div class="control-row"><button type="button" class="icon-button metronome" id="metronome-button" aria-label="Metronome" aria-pressed="false">${icon('metronome')}</button><label class="sr-only" for="metronome-sound">Metronome sound</label><select id="metronome-sound"><option>Finger snap</option></select></div></div>
-    <div class="control"><label class="selector-label" for="chord-mode">Chord</label><select id="chord-mode"><option>Single finger</option></select></div>
-    <div class="control"><span class="selector-label">Chord progression</span><span class="progression">G, C, D, Em</span></div>
+function musicControls() {
+  return `<div class="board-header music-controls">
+    <div class="selectors">
+      <label class="control"><span class="selector-label">Scale</span><select><option>Chromatic</option><option>Major</option><option selected>Minor</option><option>Klezmer</option><option>Romanian</option><option>Moroccan</option></select></label>
+      <label class="control"><span class="selector-label">Key</span><select>${['C', 'C♯/D♭', 'D', 'D♯/E♭', 'E', 'F', 'F♯/G♭', 'G', 'G♯/A♭', 'A', 'A♯/B♭', 'B'].map(key => `<option ${key === 'D' ? 'selected' : ''}>${key}</option>`).join('')}</select></label>
+    </div>
+    <div class="notes-controls">
+      <label class="control"><span class="selector-label">Chord</span><select id="chord-mode"><option>Single finger</option><option>Auto</option><option>3 finger</option><option>Off</option></select></label>
+      <label class="control"><span class="selector-label">Chord progression</span><input class="progression" value="G, C, D, Am"></label>
+    </div>
   </div>`;
 }
 
@@ -303,8 +315,14 @@ function notationBoard() {
       <fieldset><legend>Pitch</legend><label><input type="radio" name="notation-mode" value="absolute" checked> Absolute</label><label><input type="radio" name="notation-mode" value="relative"> Relative</label></fieldset>
     </div>
     <div class="notation-help"><strong>Anchor: D3 · 12 o’clock</strong><span>Absolute: <code>octave.hour:duration</code> · Relative: <code>+/-semitones:duration</code> · Pause: <code>z:duration</code></span><span>Across measures: <code>(span: n)</code> · Optional new-measure position: <code>(beat: 2.5/8)</code> = 5/16 · Prefix / suffix instructions: <code>(cresc, pp, ff, pizz)</code></span></div>
-    <p class="notation-label">EXAMPLE NOTES · START SUBDIVISION AND DURATION</p>
+    <p class="notation-label">CHESS EXAMPLE NOTES · START SUBDIVISION AND DURATION</p>
     <div id="notation-measures" class="notation-measures" aria-label="Notation measures"></div>
+    <section class="song-example"><h3>Two To Do · source example</h3><p>Words and Tune: Moussa Yashir aka Pashute · 4/4 · 1/16 · Em, Em, F, Em</p>
+      <p>Four measures per line · source notation from <a href="song.yaml">song.yaml</a></p>
+      <div class="song-line"><strong>Opening sounds · ECG beeps · faint echo</strong><div class="song-words"><span>beep</span><span>–</span><span>beep</span><span>–</span><span>beep</span><span>–</span><span>beep</span></div><code>x4 {M1-M4: 2.2:2 z:2}, etc.</code></div>
+      <div class="song-line"><strong>Opening chorus · repeat 3 times · faint echo</strong><div class="song-words"><span>toot!</span><span>–</span><span>toot!</span><span>–</span><span>too</span><span>–</span><span>toodoot</span></div><code>M3:1.2:2 z:2, (+12) 2.2:2 z:2, M4: (-2) 1.12:3 z:1, (+2,0) 2.2:1 2.2:3</code></div>
+      <div class="song-line"><strong>Punchline</strong><div class="song-words"><span>it</span><span>takes</span><span>two</span><span>to</span><span>do</span></div><code>M9: 1.2:1 1.2:1 (+1) 1.3:2 (-3) 0.12:2 (+2) 1.2:4</code></div>
+    </section>
     <p class="notation-disclaimer">Illustrative notes only · Recording and notation conversion are not available in this preview.</p>
   </div>`;
 }
@@ -339,32 +357,61 @@ document.getElementById('app').innerHTML = `<div class="app-shell">
     <div class="top-center"><div class="navigation-row"><nav class="view-switch" aria-label="Screen previews">${Object.entries(views).map(([key, item]) => `<a href="${item.file}" class="${view === key ? 'active' : ''}" ${view === key ? 'aria-current="page"' : ''}>${icon(item.icon)} ${item.label}</a>`).join('')}</nav>
       <a class="show-notation" href="TunoTation.screenshot.html" aria-label="Show Tunotation">Show</a></div>
       <div class="transport-controls" role="group" aria-label="Transport controls">
-        ${['play', 'pause', 'record', 'stop'].map(action => `<button type="button" class="transport-button ${action}" data-action="${action}" aria-label="${action[0].toUpperCase() + action.slice(1)}" title="${action[0].toUpperCase() + action.slice(1)}">${icon(action)}</button>`).join('')}
-        <span class="transport-time">00:00 <span>/</span> 00:16</span>
+        <button type="button" class="transport-text" data-preview-action="New">New</button><button type="button" class="transport-text" data-preview-action="Load">Load…</button>
+        ${['rewind', 'back', 'play', 'pause', 'stop', 'record', 'forward', 'end'].map(action => `<button type="button" class="transport-button ${action}" data-action="${action}" aria-label="${action[0].toUpperCase() + action.slice(1)}" title="${action[0].toUpperCase() + action.slice(1)}">${icon(action)}</button>`).join('')}
+        <span class="transport-time">00:00 <span>/</span> 00:16 · Measure: 27:2/4</span>
       </div></div>
-    <div class="top-actions"><button class="icon-button" id="settings-button" aria-label="Settings" aria-expanded="false" aria-controls="settings">${icon('menu')}</button>
-      <div class="settings" id="settings" hidden><strong>About this preview</strong><p>This is a visual mockup, not a MIDI instrument. Run from a local server with <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>. Web MIDI requires a secure context and permission.</p></div></div>
+    <div class="top-actions"><div class="header-metronome"><button type="button" class="icon-button metronome" id="metronome-button" aria-label="Metronome" aria-pressed="false">${icon('metronome')}</button><label class="sr-only" for="metronome-sound">Metronome sound</label><select id="metronome-sound"><option>Finger snap</option></select><label class="sr-only" for="metronome-volume">Metronome volume</label><input id="metronome-volume" type="range" min="0" max="100" value="75" disabled></div><button class="icon-button" id="settings-button" aria-label="Settings" aria-expanded="false" aria-controls="settings">${icon('menu')}</button>
+      <section class="settings" id="settings" aria-label="Settings" hidden><div class="card-title"><h2>Settings</h2><button type="button" class="transport-text" id="settings-close">Close</button></div>
+        <form id="settings-form">
+        <fieldset><legend>MIDI</legend><label>Input <select><option>None</option></select></label><label>Output <select><option>None</option></select></label><p>Allow MIDI access in Chrome site settings and connect a device.</p></fieldset>
+        <fieldset><legend>Note display and labels</legend><label><input type="checkbox" checked> Letters</label><label><input type="checkbox" checked> Solfege</label><label><input type="checkbox"> Octave</label><label><input type="checkbox" checked> Show hours</label><label><input type="checkbox"> Interval</label><label>Anchor <select><option>D3 · 12 o'clock</option></select></label></fieldset>
+        <fieldset><legend>Notation and playback</legend><label>Pitch <select><option>Absolute</option><option>Relative</option></select></label><label>Duration <select><option>1/16</option></select></label><label>Measures per phrase <input type="number" min="1" max="64" value="16"></label><label>Measures per row <input type="number" min="1" max="8" value="4"></label><label><input type="checkbox"> Original lyrics</label><label><input type="checkbox"> Syllabic lyrics</label><label>Signature <input value="4/4"></label><label>Tempo <input type="number" min="1" value="96"></label><label>Metronome sound <select><option>Finger snap</option></select></label><label>Volume <input type="range" min="0" max="100" value="75"></label></fieldset>
+        <fieldset><legend>Chat and app control</legend><label>AI provider <select><option>Not configured</option></select></label><label>API key <input type="password" autocomplete="off" placeholder="Not configured"></label><label><input type="checkbox"> Allow app-control actions</label><p>Destructive actions require confirmation.</p></fieldset>
+        <fieldset><legend>Diagnostics</legend><label><input type="checkbox"> Debugging / testing mode</label><label><input type="checkbox"> Detailed status</label></fieldset>
+        <button type="submit" class="apply-rhythm">Apply</button><p id="settings-feedback" role="status"></p></form></section></div>
   </header>
-  <main class="workspace"><div class="intro"><div><span class="eyebrow">YOUR CREATIVE SPACE / ${current.label.toUpperCase()}</span><h1>${current.title}</h1><p>Play the music you see. See the music you play.</p></div>${view === 'notes' ? notesControls() : '<div class="intro-label"><span class="live-dot"></span> A LITTLE SPACE TO CREATE</div>'}</div>
+  <main class="workspace"><div class="intro"><div><span class="eyebrow">YOUR CREATIVE SPACE / ${current.label.toUpperCase()}</span><h1>${current.title}</h1><p>Play the music you see. See the music you play.</p></div><div class="intro-label"><span class="live-dot"></span> A LITTLE SPACE TO CREATE</div></div>
     <div class="layout ${view === 'tunotation' ? 'notation-layout' : ''}"><section class="board" aria-label="${current.label} shape">
-      ${view === 'tunotation' || view === 'tune' ? '' : `<div class="board-header"><div class="selectors"><div><span class="selector-label">${view === 'rhythm' ? 'Phrase' : 'Scale'}</span><span class="selector-value">${view === 'rhythm' ? '4 × 16:16' : 'Minor'} <span class="chevron">⌄</span></span></div>
-      <div><span class="selector-label">${view === 'rhythm' ? 'Tempo' : 'Key'}</span><span class="selector-value">${view === 'rhythm' ? '96 BPM' : 'D'} <span class="chevron">⌄</span></span></div>
-      ${view === 'rhythm' || view === 'notes' ? '' : '<div><span class="selector-label">Chord</span><span class="selector-value">Am <span class="chevron">⌄</span></span></div>'}</div>
-      <span class="board-hint"><span class="hint-icon">?</span> ${view === 'rhythm' ? 'Four measures · 16 subdivisions each' : 'Click a note to explore'}</span></div>`}
+      ${view === 'notes' || view === 'tune' ? musicControls() : view === 'rhythm' ? `<div class="board-header"><div class="selectors"><div><span class="selector-label">Phrase</span><span class="selector-value">4 × 16:16 <span class="chevron">⌄</span></span></div>
+      <div><span class="selector-label">Tempo</span><span class="selector-value">96 BPM <span class="chevron">⌄</span></span></div></div>
+      <span class="board-hint"><span class="hint-icon">?</span> Four measures · 16 subdivisions each</span></div>` : ''}
       ${view === 'tunotation' ? notationBoard() : view === 'tune' ? tuneBoard() : `<div class="shape-wrap">${view === 'rhythm' ? rhythmShape() : shape()}</div>
       <div class="board-footer">${view === 'rhythm' ? `<span class="legend"><i class="blue"></i> ${drumNames[0]}</span><span class="legend"><i class="red"></i> ${drumNames[1]}</span>` : '<span class="legend"><i></i> White keys</span><span class="legend"><i class="blue"></i> Am chord</span><span class="legend"><i class="purple"></i> D scale anchor</span>'}</div>`}</section>
       ${view === 'tunotation' ? '' : `<aside class="sidebar">${view === 'notes' ? notesSidebar() : view === 'rhythm' ? sideContent() : `${sideContent()}<section class="card activity"><div class="card-title"><h2>${view === 'tune' ? 'Your session' : 'A little inspiration'}</h2><span class="subtle">✳</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('spark')}</span><span><strong>${view === 'rhythm' ? 'Start with a pulse' : 'See how it all connects'}</strong>${view === 'rhythm' ? 'Every beat has a place.' : 'Music is a shape waiting to happen.'}</span></div>
       <div class="activity-line"><span class="activity-icon">${icon('clock')}</span><span><strong>Take your time</strong>Experiment, listen, and explore.</span></div></section>`}</aside>`}</div>
-    <div class="status" role="status" aria-live="polite"><span class="status-dot"></span><b>STATUS</b><span id="status-message">Design preview only · No MIDI is sent</span></div>
+    <div class="status" role="status" aria-live="polite"><span class="status-dot"></span><b>STATUS</b><span id="status-message">No file loaded</span></div>
   </main></div>`;
 
 const statusMessage = document.getElementById('status-message');
 if (rhythmStorageError) statusMessage.textContent = rhythmStorageError;
 const settings = document.getElementById('settings');
-document.getElementById('settings-button').addEventListener('click', event => {
+const settingsButton = document.getElementById('settings-button');
+settingsButton.addEventListener('click', event => {
   settings.hidden = !settings.hidden;
   event.currentTarget.setAttribute('aria-expanded', String(!settings.hidden));
+});
+function closeSettings() {
+  settings.hidden = true;
+  settingsButton.setAttribute('aria-expanded', 'false');
+  settingsButton.focus();
+}
+document.getElementById('settings-close').addEventListener('click', closeSettings);
+settings.addEventListener('keydown', event => {
+  if (event.key === 'Escape') closeSettings();
+});
+document.getElementById('settings-form').addEventListener('submit', event => {
+  event.preventDefault();
+  document.getElementById('settings-feedback').textContent = 'Settings are not saved in this design preview.';
+});
+document.getElementById('metronome-button').addEventListener('click', () => {
+  statusMessage.textContent = 'Design preview only · Metronome sound is not available';
+});
+document.querySelectorAll('[data-preview-action]').forEach(button => {
+  button.addEventListener('click', () => {
+    statusMessage.textContent = `Design preview only · ${button.dataset.previewAction} is not available`;
+  });
 });
 document.querySelectorAll('.transport-button').forEach(button => {
   button.addEventListener('click', () => {
@@ -478,7 +525,7 @@ if (view === 'tunotation') {
       const hour = { D: 12, E: 2, F: 3, C: 10, B: 9 };
       return `<table class="notation-table"><caption>Measure ${index + 1}</caption><thead><tr><th scope="col">Start</th><th scope="col">Note : duration</th></tr></thead><tbody>${examples.length ? examples.map(([note, start, duration]) => `<tr><td>${start}/16</td><td>${note === 'z' ? 'z' : `3.${hour[note]}`}:${duration}/16</td></tr>`).join('') : '<tr><td colspan="2">—</td></tr>'}</tbody></table>`;
     }).join('');
-    statusMessage.textContent = rhythmStorageError || (relative ? 'Relative notation conversion is not available in this design preview.' : 'Design preview only · No MIDI is sent');
+    statusMessage.textContent = rhythmStorageError || (relative ? 'Relative notation conversion is not available in this design preview.' : 'No file loaded');
   };
   phraseInput.addEventListener('change', renderNotation);
   rowInput.addEventListener('change', renderNotation);
@@ -498,19 +545,22 @@ document.querySelectorAll('.note-key').forEach(key => {
       activate();
     }
   });
-  if (view === 'notes') {
-    document.getElementById('metronome-button').addEventListener('click', () => {
-      statusMessage.textContent = 'Design preview only · Metronome sound is not available';
-    });
-    document.querySelectorAll('.suggestions button').forEach(button => {
-      button.addEventListener('click', () => {
-        document.getElementById('chat-input').value = button.textContent;
-        document.getElementById('chat-input').focus();
-      });
-    });
-    document.getElementById('chat-form').addEventListener('submit', event => {
-      event.preventDefault();
-      statusMessage.textContent = 'Design preview only · Chat is not available';
-    });
-  }
 });
+if (view === 'notes') {
+  const capabilities = document.getElementById('chat-capabilities');
+  capabilities.addEventListener('click', () => {
+    const list = document.getElementById('chat-capabilities-list');
+    list.hidden = !list.hidden;
+    capabilities.setAttribute('aria-expanded', String(!list.hidden));
+  });
+  document.querySelectorAll('.suggestions button').forEach(button => {
+    button.addEventListener('click', () => {
+      document.getElementById('chat-input').value = button.textContent;
+      document.getElementById('chat-input').focus();
+    });
+  });
+  document.getElementById('chat-form').addEventListener('submit', event => {
+    event.preventDefault();
+    statusMessage.textContent = 'Design preview only · Chat is not available';
+  });
+}
