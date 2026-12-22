@@ -29,7 +29,7 @@ This document describes the current TuneShape visual mockups in `docs/dev/plan/`
 
 1. Above the main board, show an eyebrow for the current screen and the view-specific intro title:
    - Rhythm: `Feel the rhythm.`
-   - Notes: `Find your sound.`
+   - Notes: `Your new instrument.`
    - Tune: `Bring it together.`
    - Tunotation: `Write the music.`
 2. Display the shared motto `Play the music you see. See the music you play.` below the title.
